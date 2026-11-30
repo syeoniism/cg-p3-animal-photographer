@@ -33,6 +33,40 @@
   @media (prefers-reduced-motion: reduce) {
     #viewfinder.snap .frame { animation: none; }
   }
+
+  /* round: time / film / total, top centre */
+  #round { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px;
+           padding: 6px 16px; border-radius: 8px; background: rgba(20, 30, 40, 0.6); color: #fff;
+           font-size: 18px; pointer-events: none; }
+  #round b { color: #ffd35c; font-variant-numeric: tabular-nums; }
+  #round.low .t::after { content: ' · 곧 끝나요'; font-size: 14px; }   /* text, not only color */
+
+  /* score popup after each photo (fades, never flashes) */
+  #popup { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); min-width: 200px;
+           padding: 10px 20px; border-radius: 10px; background: rgba(20, 30, 40, 0.78); color: #fff;
+           text-align: center; pointer-events: none; }
+  #popup .score { font-size: 32px; font-weight: 700; }
+  #popup .advice { font-size: 15px; }
+  #popup .bonus { font-size: 17px; color: #ffd35c; font-weight: 700; }
+  #popup.show { animation: pop 1.8s ease-out forwards; }
+  @keyframes pop { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #popup.show { animation: none; } }
+
+  /* title and result screens */
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 12px; background: rgba(15, 22, 30, 0.72); color: #fff; text-align: center; }
+  .screen[hidden], #popup[hidden], #round[hidden] { display: none; }
+  .screen h1 { margin: 0; font-size: 40px; }
+  .screen p { margin: 0; font-size: 16px; line-height: 1.6; }
+  .screen button { margin-top: 8px; padding: 10px 28px; border: 0; border-radius: 8px; background: #ffd35c;
+                   color: #222; font-size: 18px; font-weight: 700; cursor: pointer; }
+  .screen button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #res-total { font-size: 56px; font-weight: 700; color: #ffd35c; }
+  #res-best { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+  #res-best figure { margin: 0; width: 26vw; max-width: 320px; }
+  #res-best img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; background: #333;
+                  border: 2px solid rgba(255, 255, 255, 0.8); }
+  #res-best figcaption { font-size: 14px; margin-top: 4px; }
 </style>
 <script type="importmap">
 {
@@ -57,6 +91,30 @@
   <div class="third h" style="top: 33.333%"></div><div class="third h" style="top: 66.667%"></div>
   <div class="frame"></div>
   <div class="label">뷰파인더 · 좌클릭 / Space 로 찍기</div>
+</div>
+<div id="round">
+  <span class="t">남은 시간 <b id="time">60</b>초</span>
+  <span>필름 <b id="film">10</b>/10</span>
+  <span>점수 <b id="total">0</b></span>
+</div>
+<div id="popup" hidden aria-live="polite">
+  <div class="score"></div><div class="advice"></div><div class="bonus"></div>
+</div>
+<div id="title" class="screen" hidden>
+  <h1>60초 동물 사진사</h1>
+  <p>60초 동안 마을의 동물 15마리를 필름 10장으로 찍어요.<br>
+     크게, 3분할 교차점에, 안 가려지게 찍을수록 점수가 높아요. 희귀한 동물은 점수가 배로!</p>
+  <p>WASD 이동 · 우클릭 누른 채로 뷰파인더 · 좌클릭 / Space 찰칵</p>
+  <p id="title-best"></p>
+  <button id="start">시작 (Enter)</button>
+</div>
+<div id="result" class="screen" hidden>
+  <h1>결과</h1>
+  <div id="res-total">0</div>
+  <p id="res-count"></p>
+  <p id="res-record"></p>
+  <div id="res-best"></div>
+  <button id="again">한 판 더 (Enter)</button>
 </div>
 <script>
   // show loading errors on screen (for example when the page was opened as file://)

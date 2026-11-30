@@ -11,6 +11,7 @@ import { Ball, makeCollider, mouseRay, rayAABB, rayGround } from './physics.js';
 import { Minimap, RANGE, SIZE } from './minimap.js';
 import { Sound } from './sound.js';
 import { scorePhoto } from './photo.js';
+import { Round, RoundView } from './round.js';
 
 const MODELS = '../assets/models/';
 const params = new URLSearchParams(location.search);   // test options: cam, demo, t
@@ -263,7 +264,7 @@ const photos = [];                 // { blob, url, score, time }
 let shutterWanted = false;
 const hudPhotos = document.getElementById('photos');
 function shutter() {
-  if (!vf.on || shutterWanted) return;
+  if (!vf.on || shutterWanted || !round.canShoot()) return;
   shutterWanted = true;
   vfView.classList.remove('snap');
   void vfView.offsetWidth;         // restart the CSS animation
@@ -271,16 +272,58 @@ function shutter() {
 }
 function takePhoto() {
   shutterWanted = false;
-  const shot = { blob: null, url: null, score: scorePhoto(camera, animals, colliders), time: simT };
+  if (!round.canShoot()) return;   // the round ended between the click and this frame
+  const result = scorePhoto(camera, animals, colliders);
+  const shot = { blob: null, url: null, result, time: simT };
+  shot.ready = new Promise((done) => renderer.domElement.toBlob((b) => {
+    shot.blob = b; shot.url = URL.createObjectURL(b); done(shot);
+  }, 'image/jpeg', 0.9));
   photos.push(shot);
   hudPhotos.textContent = photos.length;
-  renderer.domElement.toBlob((b) => { shot.blob = b; shot.url = URL.createObjectURL(b); }, 'image/jpeg', 0.9);
+  roundView.popup(round.addPhoto(result, shot));
+}
+
+// ------------------------------------------------------------ round (60 s, 10 frames of film)
+// ?t=, ?demo= and ?free play without the round: no title screen, no time limit, unlimited film.
+const freePlay = params.has('t') || params.has('demo') || params.has('free');
+const round = new Round();
+const roundView = new RoundView(round);
+const BEST_KEY = 'p3-animal-photographer-best';
+const loadBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
+const startPos = player.pos.clone();
+round.onStart.push(() => {
+  for (const s of photos) if (s.url) URL.revokeObjectURL(s.url);
+  photos.length = 0;
+  hudPhotos.textContent = 0;
+  player.pos.copy(startPos);
+  walkTarget = null;
+  roundView.hideScreens();
+});
+round.onEnd.push((r) => {
+  setViewfinder(false);
+  shutterWanted = false;
+  const newRecord = r.total > loadBest();
+  if (newRecord) try { localStorage.setItem(BEST_KEY, String(r.total)); } catch { /* private mode: no saving */ }
+  roundView.showResult(newRecord && r.total > 0);
+  document.getElementById('again').focus();
+});
+document.getElementById('start').addEventListener('click', () => round.start());
+document.getElementById('again').addEventListener('click', () => round.start());
+if (freePlay) {
+  round.start();
+  round.time = round.film = Infinity;
+  document.getElementById('round').hidden = true;
+} else {
+  roundView.showTitle(loadBest());
+  document.getElementById('start').focus();
 }
 
 // ------------------------------------------------------------ input
 const keys = new Set();
 addEventListener('keydown', (e) => {
   keys.add(e.code);
+  // Enter starts a round on the title / result screen (a focused button already handles its own Enter)
+  if (e.code === 'Enter' && !round.playing && !(e.target instanceof HTMLButtonElement)) round.start();
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) shutter(); }
   if (e.code === 'KeyB') colliderView.visible = !colliderView.visible;
   if (e.code === 'KeyF' && !e.repeat) player.throw(ball, camForward());
@@ -305,7 +348,7 @@ function syncButtons(e) {
   const pressed = e.buttons & ~prevButtons;
   prevButtons = e.buttons;
   if (pressed & 2) try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-  setViewfinder((e.buttons & 2) !== 0);
+  setViewfinder(round.playing && (e.buttons & 2) !== 0);
   if (vf.on && (pressed & 1)) shutter();
 }
 canvas.addEventListener('pointerdown', (e) => { dragged = 0; syncButtons(e); });
@@ -335,6 +378,7 @@ addEventListener('wheel', (e) => {
 });
 
 function moveInput() {
+  if (!round.playing) return new THREE.Vector3();       // title / result screen: stand still
   const fwd = camForward();
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
   const m = new THREE.Vector3()
@@ -385,7 +429,7 @@ function demoStep(t, dt) {
 // ------------------------------------------------------------ loop
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
-if (params.has('debug')) window.game = { animals, colliders, photos, camera, player };   // ?debug: inspect from the console
+if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round };   // ?debug: inspect from the console
 function step(dt) {
   simT += dt;
   sound.time = simT;
@@ -398,6 +442,8 @@ function step(dt) {
     stuck = moved < 0.3 * Player.WALK * dt ? stuck + dt : 0;
     if (stuck > 0.6) walkTarget = null;
   }
+  round.update(dt);
+  roundView.hud();
   for (const a of animals) a.brain.update(dt, player.pos);
   ball.update(dt, colliders);
   marker.visible = walkTarget !== null;
