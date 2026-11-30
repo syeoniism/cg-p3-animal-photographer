@@ -15,6 +15,7 @@
 // them different is a personality (traits) read from scene.json "species":
 //   walk, run (m/s), rest [min, max] (s), wanderRadius (m), approach, fetch, restClip
 // An animal with approach = false never leaves WANDER; fetch = false ignores the ball.
+// flee (m, optional): inside this distance the animal switches to FLEE and runs away.
 import * as THREE from 'three';
 import { pushOut } from './physics.js';
 
@@ -140,6 +141,9 @@ export class Dog {
   static PICK_DISTANCE = 0.55;   // mouth reaches the ball within this distance
   static DROP_TIME = 1.0;        // wag after dropping the ball
   static MOUTH = [0.0, 0.42, 0.42];  // ball position in the dog's frame (right, up, forward), m
+  static FLEE_TIME = 3.0;        // s, longest single run away
+  static FLEE_CALM = 5.0;        // m beyond the flee radius: safe again, stop running
+  static FLEE_STEP = 3.0;        // m, how far ahead the next flee goal is
 
   // default personality = the original starter dog
   static TRAITS = { walk: Dog.WALK, run: Dog.RUN, rest: [1.5, 3.5], approach: true, fetch: true, restClip: 'idle' };
@@ -218,6 +222,15 @@ export class Dog {
 
     switch (this.state) {
       case 'WANDER':
+        // shy animals (fox 6 m, deer 8 m): run away when the player comes this close
+        if (this.traits.flee && dist < this.traits.flee) { this.goal = null; this.setState('FLEE'); break; }
+        // ... and a little farther out they stop and watch the player instead of walking closer
+        if (this.traits.flee && dist < this.traits.flee + Dog.FLEE_CALM) {
+          this.goal = null;
+          this.anim.play('idle');
+          this.face(playerPos, dt);
+          break;
+        }
         if (this.traits.approach && dist < Dog.NOTICE_RADIUS) { this.setState('NOTICE'); break; }
         if (this.goal === null && flatDist(this.obj.position, this.home) > this.wanderRadius + 1) {
           this.goal = this.home.clone();                // far from home: walk back first
@@ -236,6 +249,18 @@ export class Dog {
           if (this.moveTo(this.goal, this.traits.walk, dt) || this.timer > 8) { this.goal = null; this.timer = 0; }
         }
         break;
+
+      case 'FLEE': {                                    // run straight away from the player
+        this.anim.play('run');
+        const away = new THREE.Vector3().subVectors(this.obj.position, playerPos).setY(0);
+        if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
+        this.moveTo(this.obj.position.clone().addScaledVector(away.normalize(), Dog.FLEE_STEP), this.traits.run, dt);
+        // safe again (or tired): rest where it is, then wander back home later
+        if (dist > this.traits.flee + Dog.FLEE_CALM || this.timer > Dog.FLEE_TIME) {
+          this.goal = null; this.restFor = this.traits.rest[1]; this.setState('WANDER');
+        }
+        break;
+      }
 
       case 'NOTICE':                                    // stop, turn, look
         this.anim.play('idle', { fade: 0.1 });

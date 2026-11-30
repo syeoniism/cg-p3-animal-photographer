@@ -102,7 +102,7 @@ p.obj.updateMatrixWorld(true);
 const EYE = 0.92 * new THREE.Box3().setFromObject(p.obj).max.y;   // viewfinder eye height, m
 
 // 15 animals (scene.json "animals"), each one a Dog state machine with its species' personality.
-// TODO(Should): fox and deer run away from the player (6 m / 8 m), panda shows up 10 s every 20 s.
+// Fox and deer run away inside their "flee" distance (actors.js FLEE); the panda comes and goes (below).
 const animals = await Promise.all(data.animals.map(async (a, i) => {
   const sp = data.species[a.species];
   const spawn = [a.home[0] + 0.8 * Math.cos(2.4 * i), 0, a.home[2] + 0.8 * Math.sin(2.4 * i)];   // flock members do not overlap
@@ -112,6 +112,23 @@ const animals = await Promise.all(data.animals.map(async (a, i) => {
   return { obj, brain, species: a.species, name: sp.name, rarity: sp.rarity, mult: data.rarity[sp.rarity].mult };
 }));
 const dog = animals.find((a) => a.species === 'dog').brain;   // the one that greets and plays fetch
+
+// The panda shows up for 10 s in every 20 s (hidden for the first 10 s of a round: 10-20, 30-40, 50-60 s).
+// While hidden it is invisible (photo.js skips it) and does not move.
+const PANDA = { CYCLE: 20, SHOW: 10 };
+const panda = animals.find((a) => a.species === 'panda');
+let pandaClock = 0;
+const hudPanda = document.getElementById('panda');
+function updatePanda(dt) {
+  if (!panda) return;
+  pandaClock += dt;
+  const shown = pandaClock % PANDA.CYCLE >= PANDA.CYCLE - PANDA.SHOW;
+  if (shown !== panda.obj.visible) {
+    panda.obj.visible = shown;
+    if (shown) panda.obj.position.set(panda.brain.home.x, 0, panda.brain.home.z);   // comes out at home
+  }
+  hudPanda.textContent = shown ? `판다 출몰 중! 남동쪽 · ${Math.ceil(PANDA.CYCLE - pandaClock % PANDA.CYCLE)}초 남음` : '';
+}
 const d = { obj: dog.obj };
 
 const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(Ball.RADIUS, 24, 16),
@@ -298,6 +315,7 @@ round.onStart.push(() => {
   hudPhotos.textContent = 0;
   player.pos.copy(startPos);
   walkTarget = null;
+  pandaClock = 0;
   roundView.hideScreens();
 });
 round.onEnd.push((r) => {
@@ -440,7 +458,8 @@ function demoStep(t, dt) {
 // ------------------------------------------------------------ loop
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
-if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf };   // ?debug: inspect from the console
+if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf,
+  run: (s) => { for (let i = 0; i < Math.round(s * 60); i++) step(1 / 60); } };   // run(s): simulate s seconds now   // ?debug: inspect from the console
 function step(dt) {
   simT += dt;
   sound.time = simT;
@@ -455,7 +474,8 @@ function step(dt) {
   }
   round.update(dt);
   roundView.hud();
-  for (const a of animals) a.brain.update(dt, player.pos);
+  updatePanda(dt);
+  for (const a of animals) if (a.obj.visible) a.brain.update(dt, player.pos);
   ball.update(dt, colliders);
   marker.visible = walkTarget !== null;
   if (walkTarget) marker.position.copy(walkTarget).setY(0.02);
