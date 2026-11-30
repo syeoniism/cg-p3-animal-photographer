@@ -51,6 +51,292 @@
   ],
   "wanderRadius": 4
  },
+ "rarity": {
+  "common": {
+   "label": "흔함",
+   "mult": 1.0
+  },
+  "uncommon": {
+   "label": "보통",
+   "mult": 1.5
+  },
+  "rare": {
+   "label": "희귀",
+   "mult": 2.0
+  },
+  "legend": {
+   "label": "희귀",
+   "mult": 3.0
+  }
+ },
+ "species": {
+  "dog": {
+   "name": "강아지",
+   "model": "cube-pets/animal-dog.glb",
+   "rarity": "common",
+   "walk": 1.0,
+   "run": 4.2,
+   "rest": [
+    1.5,
+    3.5
+   ],
+   "wanderRadius": 4,
+   "approach": true,
+   "fetch": true,
+   "scale": 1.0,
+   "restClip": "idle"
+  },
+  "chick": {
+   "name": "병아리",
+   "model": "cube-pets/animal-chick.glb",
+   "rarity": "common",
+   "walk": 0.8,
+   "run": 2.0,
+   "rest": [
+    0.8,
+    2.0
+   ],
+   "wanderRadius": 1.8,
+   "approach": false,
+   "fetch": false,
+   "scale": 0.6,
+   "restClip": "eat"
+  },
+  "bunny": {
+   "name": "토끼",
+   "model": "cube-pets/animal-bunny.glb",
+   "rarity": "common",
+   "walk": 2.6,
+   "run": 6.5,
+   "rest": [
+    0.3,
+    0.9
+   ],
+   "wanderRadius": 4,
+   "approach": false,
+   "fetch": false,
+   "scale": 0.8,
+   "restClip": "idle"
+  },
+  "cat": {
+   "name": "고양이",
+   "model": "cube-pets/animal-cat.glb",
+   "rarity": "uncommon",
+   "walk": 0.6,
+   "run": 1.5,
+   "rest": [
+    3.0,
+    6.0
+   ],
+   "wanderRadius": 3,
+   "approach": false,
+   "fetch": false,
+   "scale": 0.9,
+   "restClip": "idle"
+  },
+  "parrot": {
+   "name": "앵무새",
+   "model": "cube-pets/animal-parrot.glb",
+   "rarity": "uncommon",
+   "walk": 0.5,
+   "run": 1.25,
+   "rest": [
+    0.4,
+    1.0
+   ],
+   "wanderRadius": 0.6,
+   "approach": false,
+   "fetch": false,
+   "scale": 0.8,
+   "restClip": "idle"
+  },
+  "pig": {
+   "name": "돼지",
+   "model": "cube-pets/animal-pig.glb",
+   "rarity": "uncommon",
+   "walk": 0.4,
+   "run": 1.0,
+   "rest": [
+    6.0,
+    10.0
+   ],
+   "wanderRadius": 1.5,
+   "approach": false,
+   "fetch": false,
+   "scale": 1.1,
+   "restClip": "eat"
+  },
+  "fox": {
+   "name": "여우",
+   "model": "cube-pets/animal-fox.glb",
+   "rarity": "rare",
+   "walk": 1.2,
+   "run": 3.0,
+   "rest": [
+    1.5,
+    3.0
+   ],
+   "wanderRadius": 4,
+   "approach": false,
+   "fetch": false,
+   "scale": 1.0,
+   "restClip": "idle"
+  },
+  "deer": {
+   "name": "사슴",
+   "model": "cube-pets/animal-deer.glb",
+   "rarity": "rare",
+   "walk": 1.0,
+   "run": 2.5,
+   "rest": [
+    2.0,
+    4.0
+   ],
+   "wanderRadius": 5,
+   "approach": false,
+   "fetch": false,
+   "scale": 1.3,
+   "restClip": "eat"
+  },
+  "panda": {
+   "name": "판다",
+   "model": "cube-pets/animal-panda.glb",
+   "rarity": "legend",
+   "walk": 0.5,
+   "run": 1.25,
+   "rest": [
+    3.0,
+    6.0
+   ],
+   "wanderRadius": 3,
+   "approach": false,
+   "fetch": false,
+   "scale": 1.2,
+   "restClip": "eat"
+  }
+ },
+ "animals": [
+  {
+   "species": "dog",
+   "home": [
+    10,
+    0,
+    -6
+   ]
+  },
+  {
+   "species": "chick",
+   "home": [
+    14,
+    0,
+    4
+   ]
+  },
+  {
+   "species": "chick",
+   "home": [
+    14,
+    0,
+    4
+   ]
+  },
+  {
+   "species": "chick",
+   "home": [
+    14,
+    0,
+    4
+   ]
+  },
+  {
+   "species": "chick",
+   "home": [
+    14,
+    0,
+    4
+   ]
+  },
+  {
+   "species": "bunny",
+   "home": [
+    -12,
+    0,
+    8
+   ]
+  },
+  {
+   "species": "bunny",
+   "home": [
+    -8,
+    0,
+    -9
+   ]
+  },
+  {
+   "species": "bunny",
+   "home": [
+    -14,
+    0,
+    -2
+   ]
+  },
+  {
+   "species": "cat",
+   "home": [
+    -30,
+    0,
+    3
+   ]
+  },
+  {
+   "species": "cat",
+   "home": [
+    30,
+    0,
+    -4
+   ]
+  },
+  {
+   "species": "parrot",
+   "home": [
+    -24,
+    0,
+    -18
+   ]
+  },
+  {
+   "species": "pig",
+   "home": [
+    -40,
+    0,
+    18
+   ]
+  },
+  {
+   "species": "fox",
+   "home": [
+    44,
+    0,
+    -18
+   ]
+  },
+  {
+   "species": "deer",
+   "home": [
+    -50,
+    0,
+    -18
+   ]
+  },
+  {
+   "species": "panda",
+   "home": [
+    40,
+    0,
+    18
+   ]
+  }
+ ],
  "props": [
   {
    "model": "city-kit-roads/road-straight.glb",

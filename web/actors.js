@@ -10,6 +10,11 @@
 // Events use the observer pattern (W13): the dog calls onGreet when it starts a
 // greeting, the player calls onThrow when the ball leaves the hand. main.js
 // connects them: the player waves back, and the dog runs after the ball.
+//
+// P3: every animal (chick, bunny, cat, ...) reuses this state machine. What makes
+// them different is a personality (traits) read from scene.json "species":
+//   walk, run (m/s), rest [min, max] (s), wanderRadius (m), approach, fetch, restClip
+// An animal with approach = false never leaves WANDER; fetch = false ignores the ball.
 import * as THREE from 'three';
 import { pushOut } from './physics.js';
 
@@ -136,8 +141,12 @@ export class Dog {
   static DROP_TIME = 1.0;        // wag after dropping the ball
   static MOUTH = [0.0, 0.42, 0.42];  // ball position in the dog's frame (right, up, forward), m
 
-  constructor(obj, anim, home, wanderRadius = 4, colliders = [], seed = 1) {
+  // default personality = the original starter dog
+  static TRAITS = { walk: Dog.WALK, run: Dog.RUN, rest: [1.5, 3.5], approach: true, fetch: true, restClip: 'idle' };
+
+  constructor(obj, anim, home, wanderRadius = 4, colliders = [], seed = 1, traits = {}) {
     this.obj = obj;
+    this.traits = { ...Dog.TRAITS, ...traits };
     this.anim = anim;
     this.home = new THREE.Vector3(...home);
     this.wanderRadius = wanderRadius;
@@ -194,6 +203,7 @@ export class Dog {
   }
   // observer callback: the player threw the ball
   ballThrown(ball, playerPos) {
+    if (!this.traits.fetch) return;
     if (flatDist(playerPos, this.obj.position) < Dog.LEAVE_RADIUS && !['CHASE', 'RETURN'].includes(this.state)) {
       this.ball = ball;
       this.greeted = true;       // playing counts as having said hello
@@ -208,20 +218,22 @@ export class Dog {
 
     switch (this.state) {
       case 'WANDER':
-        if (dist < Dog.NOTICE_RADIUS) { this.setState('NOTICE'); break; }
+        if (this.traits.approach && dist < Dog.NOTICE_RADIUS) { this.setState('NOTICE'); break; }
         if (this.goal === null && flatDist(this.obj.position, this.home) > this.wanderRadius + 1) {
           this.goal = this.home.clone();                // far from home: walk back first
         } else if (this.goal === null) {                // resting
-          this.anim.play('idle');
+          this.anim.play(this.traits.restClip);
           if (this.timer > this.restFor) {
             const a = this.rand() * 2 * Math.PI, r = this.wanderRadius * Math.sqrt(this.rand());
             this.goal = this.home.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
             this.timer = 0;
-            this.restFor = 1.5 + 2 * this.rand();
+            const [lo, hi] = this.traits.rest;
+            this.restFor = lo + (hi - lo) * this.rand();
           }
         } else {                                        // trotting to a random spot
-          this.anim.play('walk');
-          if (this.moveTo(this.goal, Dog.WALK, dt) || this.timer > 8) { this.goal = null; this.timer = 0; }
+          // fast walkers (bunny) hop with the run clip
+          this.anim.play(this.traits.walk > 2 ? 'run' : 'walk');
+          if (this.moveTo(this.goal, this.traits.walk, dt) || this.timer > 8) { this.goal = null; this.timer = 0; }
         }
         break;
 

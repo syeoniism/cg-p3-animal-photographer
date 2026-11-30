@@ -3,13 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P3 Starter (three.js)</title>
+<title>60초 동물 사진사</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #b8d6f7; font-family: system-ui, sans-serif; }
   canvas { display: block; }
   #hud { position: fixed; left: 12px; top: 10px; padding: 8px 12px; border-radius: 8px;
          background: rgba(20, 30, 40, 0.55); color: #fff; font-size: 13px; line-height: 1.5; pointer-events: none; }
   #hud b { color: #ffd35c; }
+  #hud .count { font-size: 16px; }
+
+  /* viewfinder: rule-of-thirds lines over the whole canvas (NDC x, y = -1/3, +1/3) and a frame */
+  #viewfinder { position: fixed; inset: 0; pointer-events: none; display: none; }
+  #viewfinder.on { display: block; }
+  #viewfinder .third { position: absolute; background: rgba(255, 255, 255, 0.55); }
+  #viewfinder .v { top: 0; bottom: 0; width: 1px; }
+  #viewfinder .h { left: 0; right: 0; height: 1px; }
+  #viewfinder .frame { position: absolute; inset: 14px; border: 3px solid rgba(255, 255, 255, 0.85);
+                       border-radius: 6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+  #viewfinder .label { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+                       padding: 3px 10px; border-radius: 6px; background: rgba(20, 30, 40, 0.55);
+                       color: #fff; font-size: 13px; }
+  /* shutter: the frame folds inward and opens again (moves only, never flashes) */
+  #viewfinder.snap .frame { animation: fold 0.32s ease-in-out; }
+  @keyframes fold {
+    0%   { inset: 14px; border-width: 3px; }
+    45%  { inset: 18% 22%; border-width: 6px; }
+    100% { inset: 14px; border-width: 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #viewfinder.snap .frame { animation: none; }
+  }
 </style>
 <script type="importmap">
 {
@@ -22,10 +45,18 @@
 </head>
 <body>
 <div id="hud">
+  <span class="count">찍은 사진 <b id="photos">0</b>장</span><br>
+  우클릭 누른 채로: 뷰파인더 (마우스로 둘러보기), 그 상태에서 좌클릭 / Space: 찰칵<br>
   WASD move, Shift sprint, F throw ball, E wave<br>
   Click: select or walk there (also on the minimap), drag: turn camera, wheel: zoom<br>
   B colliders, M mute, F12 screenshot<br>
   dog: <b id="dogstate">-</b> &nbsp; selected: <b id="selected">-</b> &nbsp; <span id="fps"></span>
+</div>
+<div id="viewfinder">
+  <div class="third v" style="left: 33.333%"></div><div class="third v" style="left: 66.667%"></div>
+  <div class="third h" style="top: 33.333%"></div><div class="third h" style="top: 66.667%"></div>
+  <div class="frame"></div>
+  <div class="label">뷰파인더 · 좌클릭 / Space 로 찍기</div>
 </div>
 <script>
   // show loading errors on screen (for example when the page was opened as file://)

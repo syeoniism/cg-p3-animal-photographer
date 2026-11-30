@@ -1,4 +1,5 @@
-// P3 Starter (three.js): walk around a Kenney town with a dog that greets you and plays fetch.
+// P3 "60초 동물 사진사" (three.js), built on the P3 Starter: walk around a Kenney town with
+// 15 animals, hold the right mouse button for the viewfinder, left click or Space to take a photo.
 // Run a local server in the P3-Starter-Pack folder:  python -m http.server 8000
 // then open http://localhost:8000/web/
 import * as THREE from 'three';
@@ -9,6 +10,7 @@ import { Animator, Dog, Player } from './actors.js';
 import { Ball, makeCollider, mouseRay, rayAABB, rayGround } from './physics.js';
 import { Minimap, RANGE, SIZE } from './minimap.js';
 import { Sound } from './sound.js';
+import { scorePhoto } from './photo.js';
 
 const MODELS = '../assets/models/';
 const params = new URLSearchParams(location.search);   // test options: cam, demo, t
@@ -94,9 +96,21 @@ const colliders = props.map((p) => makeCollider(p.obj.name, p.box, p.obj.positio
 
 const p = await place(data.player);
 const player = new Player(p.obj, new Animator(p.obj, p.clips), colliders);
-const d = await place(data.dog);
-const dog = new Dog(d.obj, new Animator(d.obj, d.clips), data.dog.home ?? data.dog.pos,
-  data.dog.wanderRadius ?? 4, colliders);
+p.obj.updateMatrixWorld(true);
+const EYE = 0.92 * new THREE.Box3().setFromObject(p.obj).max.y;   // viewfinder eye height, m
+
+// 15 animals (scene.json "animals"), each one a Dog state machine with its species' personality.
+// TODO(Should): fox and deer run away from the player (6 m / 8 m), panda shows up 10 s every 20 s.
+const animals = await Promise.all(data.animals.map(async (a, i) => {
+  const sp = data.species[a.species];
+  const spawn = [a.home[0] + 0.8 * Math.cos(2.4 * i), 0, a.home[2] + 0.8 * Math.sin(2.4 * i)];   // flock members do not overlap
+  const { obj, clips } = await place({ model: sp.model, pos: spawn, rotY: 360 * ((i * 0.618) % 1), scale: sp.scale });
+  const brain = new Dog(obj, new Animator(obj, clips), a.home, sp.wanderRadius, colliders, 7 + 31 * i, sp);
+  brain.timer = i * 0.37;              // so they do not all start walking on the same frame
+  return { obj, brain, species: a.species, name: sp.name, rarity: sp.rarity, mult: data.rarity[sp.rarity].mult };
+}));
+const dog = animals.find((a) => a.species === 'dog').brain;   // the one that greets and plays fetch
+const d = { obj: dog.obj };
 
 const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(Ball.RADIUS, 24, 16),
   new THREE.MeshStandardMaterial({ color: '#e0261a', roughness: 0.5 }));
@@ -199,23 +213,75 @@ if (params.get('cam')) {
   Object.assign(cam, { yaw: THREE.MathUtils.degToRad(y), pitch: pt, dist: r });
 }
 const camForward = () => new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+
+// ------------------------------------------------------------ viewfinder (hold right mouse button)
+// First person at the player's eyes, the player model hidden, field of view eased 50 -> 28 degrees.
+const VF = { FOV: 50, ZOOM_FOV: 28, ZOOM_RATE: 12, LOOK: 0.0035, PITCH: [-0.7, 0.6] };
+const vf = { on: false, pitch: 0 };
+const vfView = document.getElementById('viewfinder');
+function setViewfinder(on) {
+  if (vf.on === on) return;
+  vf.on = on;
+  if (on) { vf.pitch = 0; walkTarget = null; }
+  dragged = CLICK_PIXELS;          // releasing the buttons afterwards is not a click-to-move
+  player.obj.visible = !on;
+  vfView.classList.toggle('on', on);
+  if (!on) cam.target.copy(player.pos).add(new THREE.Vector3(0, 1.4, 0));   // no swoop back
+}
+
 function updateCamera(dt) {
-  const goal = player.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
-  cam.target.lerp(goal, 1 - Math.exp(-10 * dt));
-  const cp = Math.cos(cam.pitch);
-  camera.position.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp)
-    .multiplyScalar(cam.dist).add(cam.target);
-  camera.lookAt(cam.target);
+  const fovGoal = vf.on ? VF.ZOOM_FOV : VF.FOV;
+  if (Math.abs(camera.fov - fovGoal) > 0.01) {
+    camera.fov += (fovGoal - camera.fov) * (1 - Math.exp(-VF.ZOOM_RATE * dt));
+    if (dt === 0) camera.fov = fovGoal;
+    camera.updateProjectionMatrix();
+  }
+  if (vf.on) {
+    const eye = player.pos.clone().setY(EYE);
+    const cp = Math.cos(vf.pitch);
+    camera.position.copy(eye);
+    camera.lookAt(eye.add(new THREE.Vector3(-Math.sin(cam.yaw) * cp, Math.sin(vf.pitch), -Math.cos(cam.yaw) * cp)));
+  } else {
+    const goal = player.pos.clone().add(new THREE.Vector3(0, 1.4, 0));
+    cam.target.lerp(goal, 1 - Math.exp(-10 * dt));
+    const cp = Math.cos(cam.pitch);
+    camera.position.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp)
+      .multiplyScalar(cam.dist).add(cam.target);
+    camera.lookAt(cam.target);
+  }
   camera.updateMatrixWorld();
   // keep the shadow camera centred on the player
   sun.target.position.copy(player.pos);
   sun.position.copy(player.pos).addScaledVector(sunDir, -60);
 }
 
+// ------------------------------------------------------------ shutter
+// Left click or Space in the viewfinder. The photo is taken right after the next render
+// (the canvas keeps its pixels: preserveDrawingBuffer), kept in memory as a JPEG blob.
+// Feedback: the frame border folds inward and back (no white flash).
+const photos = [];                 // { blob, url, score, time }
+let shutterWanted = false;
+const hudPhotos = document.getElementById('photos');
+function shutter() {
+  if (!vf.on || shutterWanted) return;
+  shutterWanted = true;
+  vfView.classList.remove('snap');
+  void vfView.offsetWidth;         // restart the CSS animation
+  vfView.classList.add('snap');
+}
+function takePhoto() {
+  shutterWanted = false;
+  const shot = { blob: null, url: null, score: scorePhoto(camera, animals, colliders), time: simT };
+  photos.push(shot);
+  hudPhotos.textContent = photos.length;
+  renderer.domElement.toBlob((b) => { shot.blob = b; shot.url = URL.createObjectURL(b); }, 'image/jpeg', 0.9);
+}
+
 // ------------------------------------------------------------ input
 const keys = new Set();
 addEventListener('keydown', (e) => {
   keys.add(e.code);
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) shutter(); }
   if (e.code === 'KeyB') colliderView.visible = !colliderView.visible;
   if (e.code === 'KeyF' && !e.repeat) player.throw(ball, camForward());
   if (e.code === 'KeyE' && !e.repeat) player.wave();
@@ -230,8 +296,27 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 let dragged = 0;
-renderer.domElement.addEventListener('pointerdown', () => { dragged = 0; });
-renderer.domElement.addEventListener('pointermove', (e) => {
+const canvas = renderer.domElement;
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+// A second button pressed while another is held (left click inside the viewfinder) arrives as
+// pointermove, not pointerdown, so compare the `buttons` bit mask on every pointer event.
+let prevButtons = 0;
+function syncButtons(e) {
+  const pressed = e.buttons & ~prevButtons;
+  prevButtons = e.buttons;
+  if (pressed & 2) try { canvas.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+  setViewfinder((e.buttons & 2) !== 0);
+  if (vf.on && (pressed & 1)) shutter();
+}
+canvas.addEventListener('pointerdown', (e) => { dragged = 0; syncButtons(e); });
+canvas.addEventListener('pointermove', (e) => {
+  syncButtons(e);
+  if (vf.on) {                     // look around while holding the right button (slower when zoomed in)
+    const k = VF.LOOK * camera.fov / VF.FOV;
+    cam.yaw -= e.movementX * k;
+    vf.pitch = THREE.MathUtils.clamp(vf.pitch - e.movementY * k, ...VF.PITCH);
+    return;
+  }
   if (!(e.buttons & 1)) return;
   dragged += Math.abs(e.movementX) + Math.abs(e.movementY);
   if (dragged >= CLICK_PIXELS) {
@@ -239,9 +324,12 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     cam.pitch = THREE.MathUtils.clamp(cam.pitch + e.movementY * 0.005, 0.05, 1.35);
   }
 });
-renderer.domElement.addEventListener('pointerup', (e) => {
-  if (e.button === 0 && dragged < CLICK_PIXELS) click(e.clientX, e.clientY);
+canvas.addEventListener('pointerup', (e) => {
+  const wasVf = vf.on;
+  syncButtons(e);
+  if (e.button === 0 && !wasVf && dragged < CLICK_PIXELS) click(e.clientX, e.clientY);
 });
+addEventListener('blur', () => { prevButtons = 0; setViewfinder(false); });
 addEventListener('wheel', (e) => {
   cam.dist = THREE.MathUtils.clamp(cam.dist * 0.9 ** (-Math.sign(e.deltaY)), 3, 30);
 });
@@ -297,6 +385,7 @@ function demoStep(t, dt) {
 // ------------------------------------------------------------ loop
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
+if (params.has('debug')) window.game = { animals, colliders, photos, camera, player };   // ?debug: inspect from the console
 function step(dt) {
   simT += dt;
   sound.time = simT;
@@ -309,7 +398,7 @@ function step(dt) {
     stuck = moved < 0.3 * Player.WALK * dt ? stuck + dt : 0;
     if (stuck > 0.6) walkTarget = null;
   }
-  dog.update(dt, player.pos);
+  for (const a of animals) a.brain.update(dt, player.pos);
   ball.update(dt, colliders);
   marker.visible = walkTarget !== null;
   if (walkTarget) marker.position.copy(walkTarget).setY(0.02);
@@ -321,7 +410,8 @@ function step(dt) {
 
 function renderFrame() {
   renderer.render(scene, camera);
-  minimap.render(renderer);                   // HUD, drawn last on top
+  if (shutterWanted) takePhoto();             // before the minimap: photos show only the world
+  if (!vf.on) minimap.render(renderer);       // HUD, drawn last on top (hidden in the viewfinder)
 }
 
 const hudDog = document.getElementById('dogstate');
