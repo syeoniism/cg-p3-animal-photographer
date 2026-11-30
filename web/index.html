@@ -67,6 +67,14 @@
   #res-best img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; background: #333;
                   border: 2px solid rgba(255, 255, 255, 0.8); }
   #res-best figcaption { font-size: 14px; margin-top: 4px; }
+
+  /* "어떤 원리일까?" overlay: shapes on a canvas, the formula in a panel */
+  #principle { position: fixed; inset: 0; pointer-events: none; }
+  #principle-panel { position: fixed; right: 12px; bottom: 12px; max-width: 420px; padding: 8px 12px;
+                     border-radius: 8px; background: rgba(20, 30, 40, 0.78); color: #fff; font-size: 13px;
+                     line-height: 1.5; pointer-events: none; }
+  #principle-panel[hidden] { display: none; }
+  #principle-panel b { color: #ffd35c; }
 </style>
 <script type="importmap">
 {
@@ -83,7 +91,7 @@
   우클릭 누른 채로: 뷰파인더 (마우스로 둘러보기), 그 상태에서 좌클릭 / Space: 찰칵<br>
   WASD move, Shift sprint, F throw ball, E wave<br>
   Click: select or walk there (also on the minimap), drag: turn camera, wheel: zoom<br>
-  B colliders, M mute, F12 screenshot<br>
+  P 어떤 원리일까? (판정 과정 보기), B colliders, M mute, F12 screenshot<br>
   dog: <b id="dogstate">-</b> &nbsp; selected: <b id="selected">-</b> &nbsp; <span id="fps"></span>
 </div>
 <div id="viewfinder">
@@ -92,6 +100,8 @@
   <div class="frame"></div>
   <div class="label">뷰파인더 · 좌클릭 / Space 로 찍기</div>
 </div>
+<canvas id="principle"></canvas>
+<div id="principle-panel" hidden></div>
 <div id="round">
   <span class="t">남은 시간 <b id="time">60</b>초</span>
   <span>필름 <b id="film">10</b>/10</span>

@@ -12,6 +12,7 @@ import { Minimap, RANGE, SIZE } from './minimap.js';
 import { Sound } from './sound.js';
 import { scorePhoto } from './photo.js';
 import { Round, RoundView } from './round.js';
+import { Principle } from './principle.js';
 
 const MODELS = '../assets/models/';
 const params = new URLSearchParams(location.search);   // test options: cam, demo, t
@@ -318,6 +319,15 @@ if (freePlay) {
   document.getElementById('start').focus();
 }
 
+// ------------------------------------------------------------ "어떤 원리일까?" (P key)
+// While on and looking through the viewfinder, score the current view every frame and draw it.
+const principle = new Principle(document.getElementById('principle'), document.getElementById('principle-panel'));
+function updatePrinciple() {
+  if (!principle.on) return;
+  if (vf.on) principle.draw(scorePhoto(camera, animals, colliders));
+  else if (principle.drawn) principle.idle();
+}
+
 // ------------------------------------------------------------ input
 const keys = new Set();
 addEventListener('keydown', (e) => {
@@ -326,6 +336,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && !round.playing && !(e.target instanceof HTMLButtonElement)) round.start();
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) shutter(); }
   if (e.code === 'KeyB') colliderView.visible = !colliderView.visible;
+  if (e.code === 'KeyP' && !e.repeat) principle.toggle();
   if (e.code === 'KeyF' && !e.repeat) player.throw(ball, camForward());
   if (e.code === 'KeyE' && !e.repeat) player.wave();
   if (e.code === 'KeyM' && !e.repeat) sound.toggleMute();
@@ -429,7 +440,7 @@ function demoStep(t, dt) {
 // ------------------------------------------------------------ loop
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
-if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round };   // ?debug: inspect from the console
+if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf };   // ?debug: inspect from the console
 function step(dt) {
   simT += dt;
   sound.time = simT;
@@ -449,6 +460,7 @@ function step(dt) {
   marker.visible = walkTarget !== null;
   if (walkTarget) marker.position.copy(walkTarget).setY(0.02);
   updateCamera(dt);
+  updatePrinciple();
   // third-person games put the ears on the character and turn them with the camera
   sound.setListener(up(player.pos, 1.4), camera.quaternion);
   minimap.update({ player, dog, ball, walkTarget, mainCamera: camera, camYaw: cam.yaw });

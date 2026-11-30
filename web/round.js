@@ -3,8 +3,8 @@
 // result screen (DOM elements in index.html). main.js connects them.
 //
 // scorePhoto (photo.js) may return a number, or an object with at least { score } and
-// optionally { advice } (a short Korean sentence). The score is used as it is (rarity
-// multiplier already applied by photo.js); only the best-shot bonus is added here.
+// optionally { base, advice }. score already has the rarity multiplier (photo.js); base is
+// the score before it (0..100) and decides the best shot. Only the bonus is added here.
 
 export class Round {
   static TIME = 60;            // s
@@ -38,7 +38,8 @@ export class Round {
   addPhoto(result, shot) {
     const r = typeof result === 'number' ? { score: result } : (result ?? { score: 0 });
     const score = Math.round(r.score ?? 0);
-    const bonus = score >= Round.BEST_SHOT ? Round.BEST_BONUS : 0;
+    // best shot is judged before the rarity multiplier (base), so a small rare animal is not one
+    const bonus = (r.base ?? score) >= Round.BEST_SHOT ? Round.BEST_BONUS : 0;
     const entry = { score, bonus, advice: r.advice ?? '', shot };
     this.shots.push(entry);
     this.total += score + bonus;
