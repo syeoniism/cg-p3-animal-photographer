@@ -341,6 +341,10 @@
   #title .tip strong { font-size: 17px; }
   #title .tip span { font-size: 14.5px; }
   #title .bonus { margin-top: 12px; font-size: 16px; color: #fff; }
+  /* the action-shot tip in "동물 찾기": a highlighted note, not just another bullet */
+  #title .steps ul li.hot { list-style: none; margin: 8px 0 0 -16px; padding: 6px 10px; border-radius: 10px;
+                            background: #fff1c9; border: 1.5px dashed var(--sunset); color: var(--ink); }
+  #title .steps ul li.hot b { display: inline; margin: 0; font-size: inherit; color: var(--sunset-ink); }
   /* 5 score items: icon + name on top, one short line below */
   #title .tips.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   #title .tips.five .tip { grid-template-columns: 38px 1fr; align-items: center; align-content: start; row-gap: 3px; padding: 10px 12px; }
@@ -586,7 +590,7 @@
         <li><span class="num">1</span><b>의뢰 확인</b>
           <ul><li>왼쪽 위 카드에서 지금 미션을 확인해요.</li><li>위쪽 나침반에서 동물의 방향을 확인할 수 있어요.</li><li>어려우면 <span class="k">N</span> 버튼을 눌러 건너뛰어요.</li></ul></li>
         <li><span class="num">2</span><b>동물 찾기</b>
-          <ul><li>맵 곳곳에 숨은 동물을 찾아보세요.</li><li>여우와 사슴은 가까이 가면 도망가니 <em>멀리서 줌</em>으로 찍어보세요.</li><li>마지막에는 <em>판다랑 셀카</em>를 찍어요!</li></ul></li>
+          <ul><li>맵 곳곳에 숨은 동물을 찾아보세요.</li><li>여우와 사슴은 가까이 가면 도망가니 <em>멀리서 줌</em>으로 찍어보세요.</li><li>마지막에는 <em>판다랑 셀카</em>를 찍어요!</li><li class="hot">🎾 동물 근처에서 <span class="k">E</span>로 손을 흔들면 동물이 반응해요. 그 순간 찍으면 <b>액션샷 +30</b>!</li></ul></li>
         <li><span class="num">3</span><b>뷰파인더로 찰칵</b>
           <ul><li><span class="k">우클릭</span>을 누르면 뷰파인더 모드가 돼요.</li><li>뷰파인더 상태에서 <span class="k">좌클릭</span>을 누르면 사진이 찍혀요.</li><li><span class="k">C</span> 버튼을 눌러 셀카도 찍을 수 있어요.</li></ul></li>
       </ol>
