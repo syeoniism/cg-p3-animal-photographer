@@ -98,7 +98,7 @@ export class Principle {
 
   text(r, all) {
     if (!r.coeffs) {
-      this.panel.innerHTML = '<b>어떤 원리일까?</b><br>화면 안(잘림 0.3 이상)에 들어온 동물이 없어요 → <b>피사체 없음</b>.<br>' +
+      this.panel.innerHTML = '<b>어떤 원리일까?</b><br>화면 안(잘림 0.3 이상)에 들어온 동물이 없어요 → <b>빈 사진</b>.<br>' +
         '화면 밖 동물은 ray를 쏘기 전에 먼저 제외해요.';
       return;
     }

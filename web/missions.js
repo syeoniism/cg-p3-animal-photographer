@@ -13,26 +13,27 @@ const findSpecies = (r, sp) => (r.all ?? []).filter((a) => a.species === sp && a
 
 // species: photograph this animal (anywhere in the frame, its own score counts)
 // test(result, ctx): any other condition; ctx = { action, selfie }
-// Order = a walking route from the start (about 257 m of straight lines, the first order was about
-// 510 m): park (dog) -> park west (bunny) -> north garden (parrot) -> NW forest (deer) -> SW farm (pig)
-// -> park east (chicks) -> east shops (cat) -> NE hill (fox) -> SE bamboo: the last request is a selfie
-// with the panda. Requests that any animal can fill sit where an easy subject is close: 70 points by
-// the pig that hardly moves, eye contact by the chicks, the thirds by the slow cat.
+// hash: the word of its album hashtag ("#토끼의뢰완료")
+// Two kinds of requests:
+// - animal requests (a species, or a photo that needs one: the dog with the ball, the panda selfie)
+//   open one at a time, in the order of a walking route from the start: park (dog) -> park west
+//   (bunny) -> north garden (parrot) -> NW forest (deer) -> SW farm (pig) -> park east (chicks) ->
+//   east shops (cat) -> NE hill (fox) -> SE bamboo: the last one is a selfie with the panda.
+// - free requests (70 points, eye contact, the thirds) fit any animal, so they are all open from the start.
 export const MISSIONS = [
-  { id: 'dog', icon: '🐶', text: '강아지 사진', species: 'dog' },
-  { id: 'action', icon: '🎾', text: '공 물고 오는 강아지', tip: 'F로 공을 던지고 돌아올 때 찰칵', test: (r, ctx) => ctx.action },
-  { id: 'bunny', icon: '🐰', text: '토끼 사진', species: 'bunny', tip: '빨라요! 멈춘 순간을 노려요' },
-  { id: 'parrot', icon: '🦜', text: '앵무새 사진', species: 'parrot' },
-  { id: 'deer', icon: '🦌', text: '사슴 사진', species: 'deer', tip: '8 m 안이면 도망가요' },
-  { id: 'pig', icon: '🐷', text: '돼지 사진', species: 'pig', tip: '잘 가려져요. 각도를 바꿔 봐요' },
-  { id: 'best', icon: '🌟', text: '70점 넘는 사진', tip: '크게 · 교차점 · 안 가려지게 · 눈맞춤', test: (r) => r.score >= 70 },
-  { id: 'chick', icon: '🐤', text: '병아리 사진', species: 'chick' },
-  { id: 'eye', icon: '👀', text: '눈맞춤 사진', tip: '동물이 나를 바라볼 때 찍어요', test: (r) => r.face >= 0.7 },
-  { id: 'cat', icon: '🐱', text: '고양이 사진', species: 'cat', tip: '동쪽·서쪽 상점가에 살아요' },
-  { id: 'thirds', icon: '📐', text: '교차점 구도 사진', tip: '뷰파인더 아래쪽 ◎ 2곳 중 하나에 동물 가운데(+)를 맞춰요. ◎가 ●로 바뀌면 찰칵!',
+  { id: 'action', hash: '강아지', icon: '🎾', text: '공 물고 오는 강아지', tip: 'F로 공을 던지고 돌아올 때 찰칵', test: (r, ctx) => ctx.action },
+  { id: 'bunny', hash: '토끼', icon: '🐰', text: '토끼 사진', species: 'bunny', tip: '빨라요! 멈춘 순간을 노려요' },
+  { id: 'parrot', hash: '앵무새', icon: '🦜', text: '앵무새 사진', species: 'parrot' },
+  { id: 'deer', hash: '사슴', icon: '🦌', text: '사슴 사진', species: 'deer', tip: '8 m 안이면 도망가요' },
+  { id: 'pig', hash: '돼지', icon: '🐷', text: '돼지 사진', species: 'pig', tip: '잘 가려져요. 각도를 바꿔 봐요' },
+  { id: 'best', hash: '잘찍은사진', icon: '🌟', text: '70점 넘는 사진', tip: '크게 · 교차점 · 안 가려지게 · 눈맞춤', test: (r) => r.score >= 70 },
+  { id: 'chick', hash: '병아리', icon: '🐤', text: '병아리 사진', species: 'chick' },
+  { id: 'eye', hash: '눈맞춤', icon: '👀', text: '눈맞춤 사진', tip: '동물이 나를 바라볼 때 찍어요', test: (r) => r.face >= 0.7 },
+  { id: 'cat', hash: '고양이', icon: '🐱', text: '고양이 사진', species: 'cat', tip: '동쪽·서쪽 상점가에 살아요' },
+  { id: 'thirds', hash: '교차점구도', icon: '📐', text: '교차점 구도 사진', tip: '뷰파인더 아래쪽 ◎ 2곳 중 하나에 동물 가운데(+)를 맞춰요. ◎가 ●로 바뀌면 찰칵!',
     test: (r) => (r.coeffs?.comp ?? 0) >= COMP_OK },
-  { id: 'fox', icon: '🦊', text: '여우 사진', species: 'fox', tip: '6 m 안이면 도망가요. 멀리서 줌!' },
-  { id: 'selfie', icon: '🤳', text: '판다랑 셀카', tip: '뷰파인더에서 C 로 셀카 모드! 판다가 내 뒤에 보이게 서서 찰칵',
+  { id: 'fox', hash: '여우', icon: '🦊', text: '여우 사진', species: 'fox', tip: '6 m 안이면 도망가요. 멀리서 줌!' },
+  { id: 'selfie', hash: '판다셀카', icon: '🤳', text: '판다랑 셀카', tip: '뷰파인더에서 C 로 셀카 모드! 판다가 내 뒤에 보이게 서서 찰칵',
     test: (r, ctx) => ctx.selfie && (r.all ?? []).some((a) => a.species === 'panda' && a.score >= SELFIE_PANDA) },
 ];
 
@@ -40,7 +41,7 @@ export const SPECIES_ICON = { dog: '🐶', chick: '🐤', bunny: '🐰', cat: '�
 const SPECIES_NAME = { dog: '강아지', chick: '병아리', bunny: '토끼', cat: '고양이', parrot: '앵무새', pig: '돼지', fox: '여우', deer: '사슴', panda: '판다' };
 
 export class Missions {
-  static ACTIVE = 1;           // requests open at the same time
+  static ACTIVE = 1;           // animal requests open at the same time (free requests are all open)
   static TOTAL = MISSIONS.length;
 
   constructor() {
@@ -48,19 +49,21 @@ export class Missions {
     this.reset();
   }
   reset() {
-    this.queue = [...MISSIONS];
-    this.active = this.queue.splice(0, Missions.ACTIVE);
+    this.free = MISSIONS.filter((m) => !targetSpecies(m));     // open from the start
+    this.queue = MISSIONS.filter((m) => targetSpecies(m));     // animal requests, in route order
+    this.animal = this.queue.splice(0, Missions.ACTIVE);
     this.done = [];            // { mission, score }
     this.seen = new Set();     // species photographed at least once (도감)
   }
+  get active() { return [...this.animal, ...this.free]; }     // the board: animal request on top
   get finished() { return this.active.length === 0; }
   get left() { return this.active.length + this.queue.length; }
 
-  // skip: the open request goes to the end of the queue (nothing happens when it is the last one)
+  // skip: the open animal request goes to the end of the queue (nothing happens when it is the last one)
   skip() {
-    if (this.queue.length === 0 || this.active.length === 0) return false;
-    this.queue.push(this.active.shift());
-    this.active.push(this.queue.shift());
+    if (this.queue.length === 0 || this.animal.length === 0) return false;
+    this.queue.push(this.animal.shift());
+    this.animal.push(this.queue.shift());
     return true;
   }
 
@@ -79,8 +82,10 @@ export class Missions {
       this.done.push(c);
     }
     if (completed.length) {
-      this.active = this.active.filter((m) => !completed.some((c) => c.mission === m));
-      while (this.active.length < Missions.ACTIVE && this.queue.length) this.active.push(this.queue.shift());
+      const open = (m) => !completed.some((c) => c.mission === m);
+      this.animal = this.animal.filter(open);
+      this.free = this.free.filter(open);
+      while (this.animal.length < Missions.ACTIVE && this.queue.length) this.animal.push(this.queue.shift());
       for (const f of this.onChange) f(this, completed);
     }
     return completed;
@@ -123,7 +128,8 @@ export class MissionView {
       this.el.append(li);
     }
     const info = document.getElementById('mqueue');
-    if (info) info.textContent = this.m.left > 1 ? `남은 의뢰 ${this.m.left}개 · N 키로 다른 의뢰로 건너뛰기` : '';
+    if (info) info.textContent = this.m.queue.length ? `남은 의뢰 ${this.m.left}개 · N 키로 다른 동물 의뢰로 건너뛰기`
+      : this.m.left > 1 ? `남은 의뢰 ${this.m.left}개` : '';
     this.renderDex();
   }
   renderDex() {

@@ -360,18 +360,21 @@ function takePhoto() {
   }, 'image/jpeg', 0.9));
   photos.push(shot);
   hudPhotos.textContent = photos.length;
-  // action shot: the dog is the main subject while it carries the ball back
-  const action = result?.species === 'dog' && dog.state === 'RETURN';
+  // action shot: the main subject is doing something cute. fetch = the dog carrying the ball back
+  // (also a request of its own); an answer to a wave (E) is tagged with its species' label ("콩콩 토끼")
+  const fetch = result?.species === 'dog' && dog.state === 'RETURN';
+  const react = result?.animal?.brain.reacting ? data.species[result.species].reactLabel : null;
+  const action = fetch ? { tag: '공 문 강아지', hash: ['공', '공물어오는강아지'] } : react ?? false;
   // selfie: is the player in the picture? photo.js scores the player model like an animal
   // (projection, clipping, occlusion), only its C잘림 is read here
   const me = vf.selfie ? scorePhoto(camera, [{ obj: player.obj, species: 'me', name: '나', mult: 1 }], colliders) : null;
   const selfie = !!me?.coeffs && me.coeffs.cut >= SELFIE_IN_FRAME;
   sound.play('shutter');
   const entry = round.addPhoto(result, shot, action);
-  if (selfie) entry.tags.unshift('셀카');
+  if (selfie) { entry.tags.unshift('셀카'); entry.hash.unshift('#셀카'); }
   if (!round.timed) {              // photo requests: which ones did this photo complete?
-    const done = missions.check(result ?? {}, { action, selfie });
-    for (const c of done) entry.tags.unshift(`의뢰 완료: ${c.mission.text}`);
+    const done = missions.check(result ?? {}, { action: fetch, selfie });
+    for (const c of done) { entry.tags.unshift(`의뢰 완료: ${c.mission.text}`); entry.hash.unshift(`#${c.mission.hash}의뢰완료`); }
     if (done.length && !entry.best) sound.play('jingle_best');
     if (missions.finished) round.endIn = MISSION_END_DELAY;
   }
@@ -538,7 +541,8 @@ addEventListener('keydown', (e) => {
   // the live 원리 overlay is no longer part of play (the lobby's ? screen explains it); ?debug keeps it for recording
   if (e.code === 'KeyP' && !e.repeat && params.has('debug')) principle.toggle();
   if (e.code === 'KeyF' && !e.repeat) player.throw(ball, camForward());
-  if (e.code === 'KeyE' && !e.repeat) player.wave();
+  // E: wave. Animals close by with a "react" trait answer with a short cute move (actors.js REACT)
+  if (e.code === 'KeyE' && !e.repeat) { player.wave(); for (const a of animals) if (a.obj.visible) a.brain.wavedAt(player.pos); }
   if (e.code === 'KeyM' && !e.repeat) sound.toggleMute();
   if (e.code === 'KeyN' && !e.repeat && round.playing && !round.timed && missions.skip()) { missionView.render(); sound.play('select'); }
   if (e.code === 'KeyQ' && !e.repeat && round.playing && !freePlay) round.end();   // quit: go to the result

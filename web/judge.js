@@ -31,6 +31,8 @@ export const ITEMS = [
 ];
 export const MARK = ['✗', '△', '✓'];   // level 0, 1, 2 (shape + text, never color only)
 
+// advice for a photo with no animal in it (round.js calls the photo "빈 사진")
+const NOBODY = '동물이 안 찍혔어요. 화면 안에 동물이 들어오게 찍어 보세요.';
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const band = (v, ok, half) => (v >= ok ? 2 : v >= half ? 1 : 0);
 const inside = (v, [lo, hi]) => v >= lo && v <= hi;
@@ -63,13 +65,13 @@ export function checklist(k, face) {
 // one line of advice: the item that lost the most points (first in ITEMS order on a tie)
 function adviceFor(checks, k) {
   const worst = checks.reduce((w, c) => (c.level < w.level ? c : w));
-  if (worst.level === 2) return '완벽해요!';
+  if (worst.level === 2) return '완벽한 한 장이에요!';
   switch (worst.key) {
-    case 'cut': return '잘렸어요. 동물이 화면 안에 다 들어오게 찍어 보세요.';
-    case 'size': return k.area > JUDGE.SIZE_OK[1] ? '너무 커요. 한 걸음 물러나 보세요.' : '너무 작아요. 더 가까이 가거나 줌을 써 보세요.';
-    case 'comp': return '동물 가운데(+)를 아래쪽 ◎에 맞춰 보세요.';
-    case 'occ': return '가려졌어요. 옆으로 돌아가서 찍어 보세요.';
-    default: return '얼굴이 안 보여요. 동물 앞쪽으로 돌아가서 찍어 보세요.';
+    case 'cut': return '몸이 조금 잘렸어요. 화면 안에 쏙 들어오게 찍어 보세요.';
+    case 'size': return k.area > JUDGE.SIZE_OK[1] ? '너무 가까워요. 한 걸음 물러나 보세요.' : '너무 작아요. 더 가까이 다가가 보세요.';
+    case 'comp': return '아래쪽 ◎에 맞추면 더 예뻐요.';
+    case 'occ': return '뭔가에 살짝 가렸어요. 옆으로 돌아가 보세요.';
+    default: return '얼굴이 보이면 더 귀여워요. 앞쪽으로 돌아가 보세요.';
   }
 }
 
@@ -89,13 +91,14 @@ export function judgePhoto(camera, animals, colliders) {
       stats.boxes = r.occStats.boxes; stats.grid = r.occStats.grid;
     }
     const k = r.coeffs;
+    r.animal = a;                                          // main.js: is the main subject doing something (action shot)
     r.face = facing(a, eye);
     r.checks = checklist(k, r.face);
     r.score = k.occ === 0 ? 0 : r.checks.reduce((s, c) => s + c.pts, 0);   // fully hidden: nothing counts
-    r.advice = `${r.name} · ${k.occ === 0 ? '완전히 가려졌어요. 옆으로 돌아가서 찍어 보세요.' : adviceFor(r.checks, k)}`;
+    r.advice = `${r.name} · ${k.occ === 0 ? '완전히 가려져서 안 보여요. 옆으로 돌아가 보세요.' : adviceFor(r.checks, k)}`;
     all.push(r);
   }
-  if (all.length === 0) return { ...scorePhoto(camera, [], colliders), all };   // "피사체 없음"
+  if (all.length === 0) return { ...scorePhoto(camera, [], colliders), advice: NOBODY, all };   // empty photo
   // main subject: the animal with the most points
   const best = all.reduce((b, r) => (r.score > b.score ? r : b));
   best.all = all;

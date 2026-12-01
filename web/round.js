@@ -20,7 +20,7 @@ export class Round {
   static END_DELAY = 1.6;      // s to read the last popup after the film runs out
   static GROUP_MIN = 40;       // an animal counts in a group shot if its own score is at least this
   static GROUP_BONUS = 30;     // 2 or more such animals in one photo
-  static ACTION_BONUS = 30;    // the dog carrying the ball is the main subject
+  static ACTION_BONUS = 30;    // the main subject is doing something cute (dog with the ball, a reaction to a wave)
   static SPECIES = 9;
 
   constructor() {
@@ -50,23 +50,30 @@ export class Round {
   canShoot() { return this.playing && this.film > 0; }
 
   // a photo was taken: result is what scorePhoto returned, shot = { url, ready, ... },
-  // action = true if the main subject was doing something (main.js: the dog carrying the ball)
+  // action = false, or what the main subject was doing (main.js): a label such as '콩콩 토끼'
+  //          (a reaction to a wave), or { tag, hash: [words] } (the dog with the ball); true -> '액션샷'
   addPhoto(result, shot, action = false) {
     const r = typeof result === 'number' ? { score: result } : (result ?? { score: 0 });
     let score = Math.min(Round.MAX, Math.round(r.score ?? 0));
     if (!Number.isFinite(score)) score = 0;   // e.g. a 0-size canvas for one frame: never break the total
-    const tags = [];           // text labels shown in the popup and the result (not color only)
+    const tags = [];           // text labels with points, shown in the score popup (not color only)
+    const hash = [];           // the same as hashtags without points, shown in the album ("#단체샷6마리")
     // group shot: 2+ animals that are each reasonably well taken
     const group = (r.all ?? []).filter((a) => (a.score ?? 0) >= Round.GROUP_MIN).length;
     const best = score >= Round.BEST_SHOT;
     let bonus = best ? Round.BEST_BONUS : 0;
-    if (best) tags.push(`★ 인생샷! +${Round.BEST_BONUS}`);
-    if (score > 0 && group >= 2) { bonus += Round.GROUP_BONUS; tags.push(`단체샷 ${group}마리 +${Round.GROUP_BONUS}`); }
-    if (score > 0 && action) { bonus += Round.ACTION_BONUS; tags.push(`액션샷 +${Round.ACTION_BONUS}`); }
+    if (best) { tags.push(`★ 인생샷! +${Round.BEST_BONUS}`); hash.push('#인생샷'); }
+    if (score > 0 && group >= 2) { bonus += Round.GROUP_BONUS; tags.push(`단체샷 ${group}마리 +${Round.GROUP_BONUS}`); hash.push(`#단체샷${group}마리`); }
+    if (score > 0 && action) {
+      const label = action === true ? '액션샷' : action.tag ?? action;
+      bonus += Round.ACTION_BONUS;
+      tags.push(`${label} +${Round.ACTION_BONUS}`);
+      hash.push('#액션샷', ...(action.hash ?? (action === true ? [] : [label])).map((w) => '#' + w.replace(/\s+/g, '')));
+    }
     const isNew = score > 0 && r.species && !this.species.has(r.species);
     if (score > 0 && r.species) this.species.add(r.species);
-    if (isNew) tags.push(`새 종류 ${this.species.size}/${Round.SPECIES}`);
-    const entry = { score, bonus, advice: r.advice ?? '', tags, best, checks: r.checks ?? null, shot,
+    if (isNew) { tags.push(`새 종류 ${this.species.size}/${Round.SPECIES}`); hash.push('#새친구'); }
+    const entry = { score, bonus, advice: r.advice ?? '', tags, hash, best, checks: r.checks ?? null, shot,
                     n: this.shots.length + 1, species: score > 0 ? r.species ?? null : null, name: score > 0 ? r.name ?? null : null };
     this.shots.push(entry);
     this.total += score + bonus;
@@ -180,7 +187,7 @@ export class RoundView {
     const rest = r.shots.filter((e) => !best.includes(e)).slice(-RoundView.ROLL);
     this.album = [...best, ...rest];
     best.forEach((e, i) => {
-      const card = polaroid(e, { rank: i + 1 });
+      const card = polaroid(e, { rank: i + 1, hash: true });
       card.style.setProperty('--tilt', `${RoundView.TILTS[i % RoundView.TILTS.length]}deg`);
       list.append(this.zoomable(card, i));
     });
@@ -213,7 +220,7 @@ export class RoundView {
     if (n === 0) return;
     this.viewing = ((i % n) + n) % n;
     const e = this.album[this.viewing];
-    this.$('viewer-photo').replaceChildren(polaroid(e, { advice: true, big: true }));
+    this.$('viewer-photo').replaceChildren(polaroid(e, { advice: true, big: true, hash: true }));
     this.$('viewer-count').textContent = `${this.viewing + 1} / ${n}`;
     this.$('viewer-prev').hidden = this.$('viewer-next').hidden = n < 2;
     this.$('viewer').hidden = false;
@@ -230,14 +237,14 @@ export class RoundView {
 }
 
 // One polaroid: the photo (filled in when its JPEG is ready) and a handwritten caption.
-// opts: advice (one natural line, no item names), rank (1-3: pinned in the album), small (film roll)
+// opts: advice (one natural line, no item names), hash (album: hashtags without points instead of tags), rank (1-3: pinned in the album), small (film roll)
 function polaroid(e, opts = {}) {
   const card = document.createElement('figure');
   card.className = 'polaroid' + (opts.small ? ' small' : '') + (opts.big ? ' big' : '') + (e.best ? ' best' : '');
   const photo = document.createElement('div');
   photo.className = 'photo';
   const img = document.createElement('img');
-  const who = e.species ? `${SPECIES_ICON[e.species] ?? ''} ${e.name ?? ''}`.trim() : '피사체 없음';
+  const who = e.species ? `${SPECIES_ICON[e.species] ?? ''} ${e.name ?? ''}`.trim() : '빈 사진';
   img.alt = `${e.n}번째 사진: ${who}, ${e.score}점`;
   const film = document.createElement('div');
   film.className = 'film';            // the dark undeveloped layer
@@ -261,7 +268,12 @@ function polaroid(e, opts = {}) {
   line.append(name, score);
   cap.append(line);
   if (opts.advice && e.advice) cap.append(div('advice', e.advice));
-  if (e.tags.length && !opts.small) {
+  if (opts.hash && e.hash?.length) {           // one span per hashtag: lines break only between tags
+    const h = div('hash', '');
+    h.append(...e.hash.map((t) => Object.assign(document.createElement('span'), { textContent: t })));
+    cap.append(h);
+  }
+  else if (e.tags.length && !opts.small) {
     const tags = document.createElement('div');
     tags.className = 'tags';
     for (const t of e.tags) tags.append(Object.assign(document.createElement('span'), { textContent: t }));

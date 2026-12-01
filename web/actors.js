@@ -16,6 +16,8 @@
 //   walk, run (m/s), rest [min, max] (s), wanderRadius (m), approach, fetch, restClip
 // An animal with approach = false never leaves WANDER; fetch = false ignores the ball.
 // flee (m, optional): inside this distance the animal switches to FLEE and runs away.
+// react (optional): when the player waves (E) close by, the animal answers with a short cute move
+//   (REACT, then back to WANDER): hop, spin, nod, roll, waddle (come over), follow (trail the player).
 import * as THREE from 'three';
 import { pushOut } from './physics.js';
 
@@ -182,6 +184,10 @@ export class Dog {
   static FLEE_TIME = 3.0;        // s, longest single run away
   static FLEE_CALM = 5.0;        // m beyond the flee radius: safe again, stop running
   static FLEE_STEP = 3.0;        // m, how far ahead the next flee goal is
+  static REACT_RADIUS = 8.0;     // m, a wave (E) reaches animals this close
+  static REACT_TIME = { hop: 2.0, spin: 1.8, nod: 2.0, roll: 1.8, waddle: 3.5, follow: 6.0 };   // s per reaction
+  static MOVE_TIME = 1.2;        // s, one hop / spin / roll inside a reaction
+  static FOLLOW_GAP = [1.0, 2.4];  // m, each chick trails the player at its own gap, so they spread into a line
 
   // default personality = the original starter dog
   static TRAITS = { walk: Dog.WALK, run: Dog.RUN, rest: [1.5, 3.5], approach: true, fetch: true, restClip: 'idle' };
@@ -204,6 +210,12 @@ export class Dog {
     this.ball = null;            // the ball being chased or carried
     this.onGreet = [];           // observers: f(dog)
     this.onBark = [];            // observers: f(dog)
+    this.onReact = [];           // observers: f(dog), when it starts answering a wave
+    const [g0, g1] = Dog.FOLLOW_GAP;
+    this.reactGap = g0 + (g1 - g0) * this.rand();
+    this.obj.rotation.order = 'YXZ';   // heading first, so a roll (rotation.x) tips it forward whichever way it faces
+    obj.updateMatrixWorld(true);
+    this.halfHeight = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()).y / 2;   // roll pivot
     this.anim.play('idle');
   }
   get pos() { return this.obj.position; }
@@ -243,6 +255,17 @@ export class Dog {
     this.bark();
     for (const f of this.onGreet) f(this);
   }
+  // observer callback: the player waved (E). Returns true if this animal answers (traits.react).
+  wavedAt(playerPos) {
+    if (!this.traits.react || ['FLEE', 'CHASE', 'RETURN', 'REACT'].includes(this.state)) return false;
+    if (flatDist(playerPos, this.obj.position) > Dog.REACT_RADIUS) return false;
+    this.setState('REACT');
+    this.goal = null;
+    this.greetHeading = headingOf(playerPos.clone().sub(this.obj.position));
+    for (const f of this.onReact) f(this);
+    return true;
+  }
+  get reacting() { return this.state === 'REACT'; }
   // observer callback: the player threw the ball
   ballThrown(ball, playerPos) {
     if (!this.traits.fetch) return;
@@ -362,6 +385,43 @@ export class Dog {
           this.anim.play('gesture-positive', { fade: 0.1 });
         }
         break;
+
+      case 'REACT': {                                   // answer a wave, then wander again
+        const t = this.timer, kind = this.traits.react, H = Dog.HOP_HEIGHT, M = Dog.MOVE_TIME;
+        if (kind === 'follow' || kind === 'waddle') {   // come over, bobbing; then hop facing the player
+          const stop = kind === 'follow' ? this.reactGap : Dog.GREET_DISTANCE;
+          const speed = Math.max(1.6, this.traits.walk * 3);
+          if (dist > stop + 0.1 && t < Dog.REACT_TIME[kind] - 1) {
+            this.anim.play('walk');
+            this.moveTo(playerPos, speed, dt, stop);
+            this.hop = Math.abs(Math.sin(Math.PI * 4 * t)) * H * 0.3;
+          } else {
+            this.anim.play('idle');
+            this.face(playerPos, dt);
+            this.hop = Math.abs(Math.sin(Math.PI * 2 * t)) * H * 0.6;
+          }
+        } else {
+          this.obj.rotation.y = this.greetHeading;
+          this.anim.play(kind !== 'roll' && this.anim.has('gesture-positive') ? 'gesture-positive' : 'idle', { fade: 0.1 });
+          if (kind === 'hop') this.hop = Math.abs(Math.sin(Math.PI * 3 * t / M)) * H * 1.2;
+          else if (kind === 'spin') this.obj.rotation.y += 2 * Math.PI * smoothstep(t / M);
+          else if (kind === 'nod') {
+            this.hop = Math.abs(Math.sin(Math.PI * 4 * t)) * H * 0.4;
+            this.obj.rotation.y += 0.45 * Math.sin(Math.PI * 4 * t);
+          } else if (kind === 'roll') {                   // a forward somersault around the body centre
+            const a = 2 * Math.PI * smoothstep(t / M);
+            this.obj.rotation.x = a;
+            this.hop = Math.sin(Math.PI * Math.min(1, t / M)) * 0.4 + this.halfHeight * (1 - Math.cos(a));
+          }
+        }
+        if (t > Dog.REACT_TIME[kind]) {
+          this.obj.rotation.x = 0;
+          this.goal = null;
+          this.restFor = this.traits.rest[0];
+          this.setState('WANDER');
+        }
+        break;
+      }
 
       case 'DROP':                                      // proud wiggle, then follow
         this.face(playerPos, dt);

@@ -87,6 +87,8 @@
    "restClip": "idle"
   },
   "chick": {
+   "react": "follow",
+   "reactLabel": "졸졸 병아리",
    "name": "병아리",
    "model": "cube-pets/animal-chick.glb",
    "rarity": "common",
@@ -103,6 +105,8 @@
    "restClip": "eat"
   },
   "bunny": {
+   "react": "hop",
+   "reactLabel": "콩콩 토끼",
    "name": "토끼",
    "model": "cube-pets/animal-bunny.glb",
    "rarity": "common",
@@ -119,6 +123,8 @@
    "restClip": "idle"
   },
   "cat": {
+   "react": "spin",
+   "reactLabel": "빙글 고양이",
    "name": "고양이",
    "model": "cube-pets/animal-cat.glb",
    "rarity": "uncommon",
@@ -135,6 +141,8 @@
    "restClip": "idle"
   },
   "parrot": {
+   "react": "nod",
+   "reactLabel": "까딱 앵무새",
    "name": "앵무새",
    "model": "cube-pets/animal-parrot.glb",
    "rarity": "uncommon",
@@ -151,6 +159,8 @@
    "restClip": "idle"
   },
   "pig": {
+   "react": "waddle",
+   "reactLabel": "뒤뚱 돼지",
    "name": "돼지",
    "model": "cube-pets/animal-pig.glb",
    "rarity": "uncommon",
@@ -202,6 +212,8 @@
    "restClip": "eat"
   },
   "panda": {
+   "react": "roll",
+   "reactLabel": "데굴 판다",
    "name": "판다",
    "model": "cube-pets/animal-panda.glb",
    "rarity": "legend",
