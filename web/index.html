@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>60초 동물 사진사</title>
+<title>찰칵! 동물 사진사</title>
+<!-- fonts (assets/fonts, see ASSETS.md): Y페어링체 for titles, numbers and buttons, 그리운 심심체 for everything else -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #b8d6f7; font-family: system-ui, sans-serif; }
+  @font-face { font-family: 'YPairing'; src: url('../assets/fonts/YPairingFont-Regular.ttf') format('truetype');
+               font-weight: 100 599; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'YPairing'; src: url('../assets/fonts/YPairingFont-Bold.ttf') format('truetype');
+               font-weight: 600 900; font-style: normal; font-display: swap; }
+  /* 심심체: its line box has a lot of room under the text (ascent 900 / descent 380), so the letters sat high
+     in buttons and pills: even it out so Hangul is vertically centred (same idea as before for the titles) */
+  @font-face { font-family: 'Simsimche'; src: url('../assets/fonts/GriunSimsimche-Regular.ttf') format('truetype');
+               font-weight: 100 900; font-style: normal; font-display: swap;
+               size-adjust: 112%;   /* the letters are drawn small for their size: bring them up to the other fonts */
+               ascent-override: 88%; descent-override: 22%; line-gap-override: 0%; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b8d6f7; font-family: var(--font-body); }
   canvas { display: block; }
   #hud { position: fixed; left: 12px; top: 10px; padding: 8px 12px; border-radius: 8px;
          background: rgba(20, 30, 40, 0.55); color: #fff; font-size: 13px; line-height: 1.5; pointer-events: none; }
@@ -41,32 +52,96 @@
   #round b { color: #ffd35c; font-variant-numeric: tabular-nums; }
   #round.low .t::after { content: ' · 곧 끝나요'; font-size: 14px; }   /* text, not only color */
 
-  /* score popup after each photo (fades, never flashes) */
-  #popup { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); min-width: 200px;
-           padding: 10px 20px; border-radius: 10px; background: rgba(20, 30, 40, 0.78); color: #fff;
-           text-align: center; pointer-events: none; }
-  #popup .score { font-size: 32px; font-weight: 700; }
-  #popup .advice { font-size: 15px; }
-  #popup .bonus { font-size: 17px; color: #ffd35c; font-weight: 700; }
-  #popup.show { animation: pop 1.8s ease-out forwards; }
-  @keyframes pop { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #popup.show { animation: none; } }
-
   /* title and result screens */
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
             justify-content: center; gap: 12px; background: rgba(15, 22, 30, 0.72); color: #fff; text-align: center; }
-  .screen[hidden], #popup[hidden], #round[hidden] { display: none; }
+  .screen[hidden], #popup[hidden], #round[hidden], #lockhint[hidden] { display: none; }
+  #lockhint { position: fixed; left: 50%; top: 52px; transform: translateX(-50%); padding: 5px 14px;
+              border-radius: 8px; background: rgba(20, 30, 40, 0.7); color: #fff; font-size: 14px; pointer-events: none; }
   .screen h1 { margin: 0; font-size: 40px; }
   .screen p { margin: 0; font-size: 16px; line-height: 1.6; }
   .screen button { margin-top: 8px; padding: 10px 28px; border: 0; border-radius: 8px; background: #ffd35c;
                    color: #222; font-size: 18px; font-weight: 700; cursor: pointer; }
   .screen button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  #res-total { font-size: 56px; font-weight: 700; color: #ffd35c; }
-  #res-best { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
-  #res-best figure { margin: 0; width: 26vw; max-width: 320px; }
-  #res-best img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; background: #333;
-                  border: 2px solid rgba(255, 255, 255, 0.8); }
-  #res-best figcaption { font-size: 14px; margin-top: 4px; }
+  /* title (lobby): the live village stays visible behind a soft vignette */
+  :root { --font-display: 'YPairing', system-ui, sans-serif; --font-body: 'Simsimche', system-ui, sans-serif; --gold: #ffd35c; --ink: #1d2733; }
+  body.menu #hud, body.menu #round, body.menu #lockhint { display: none; }
+  #title { background: radial-gradient(ellipse at 50% 42%, rgba(15, 22, 30, 0.42) 0%, rgba(15, 22, 30, 0.6) 60%, rgba(10, 15, 22, 0.85) 100%);
+           gap: 18px; padding: 24px; box-sizing: border-box; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+  #title .tip, #title kbd, #title #start { text-shadow: none; }
+  #title .logo { position: relative; padding: 26px 56px 22px; }
+  #title .logo .corner { position: absolute; width: 34px; height: 34px; border: 0 solid #fff; }
+  #title .logo .tl { left: 0; top: 0; border-left-width: 4px; border-top-width: 4px; border-top-left-radius: 6px; }
+  #title .logo .tr { right: 0; top: 0; border-right-width: 4px; border-top-width: 4px; border-top-right-radius: 6px; }
+  #title .logo .bl { left: 0; bottom: 0; border-left-width: 4px; border-bottom-width: 4px; border-bottom-left-radius: 6px; }
+  #title .logo .br { right: 0; bottom: 0; border-right-width: 4px; border-bottom-width: 4px; border-bottom-right-radius: 6px; }
+  #title .logo .rec { position: absolute; left: 16px; top: -12px; padding: 1px 8px; border-radius: 4px;
+                      background: rgba(15, 22, 30, 0.8); font-size: 12px; letter-spacing: 0.12em; }
+  #title .logo .rec::before { content: '●'; color: #ff6b5c; margin-right: 5px; }
+  #title .eyebrow { font-size: 14px; letter-spacing: 0.35em; color: rgba(255, 255, 255, 0.85); margin-bottom: 6px; }
+  #title h1 { font-family: var(--font-display); font-size: clamp(44px, 7vw, 84px); line-height: 1.05; letter-spacing: -0.01em;
+              text-shadow: 0 4px 0 var(--ink), 0 8px 24px rgba(0, 0, 0, 0.45); }
+  #title h1 .sec { display: inline-flex; align-items: baseline; margin-right: 0.18em; padding: 0 0.22em; border-radius: 0.2em;
+                   background: var(--gold); color: var(--ink); text-shadow: none; box-shadow: 0 4px 0 #b8891c; transform: rotate(-3deg); }
+  #title h1 .sec small { font-size: 0.55em; margin-left: 0.04em; }
+  #title .facts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #title .facts span { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+                       border: 1px solid rgba(255, 255, 255, 0.3); font-size: 14px; }
+  #title .facts b { color: var(--gold); }
+  #title .tip { padding: 14px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.95); color: var(--ink);
+                box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); text-align: center; }
+  #title .tip svg { width: 56px; height: 40px; display: block; margin: 0 auto 6px; }
+  #title .tip strong { display: block; font-family: var(--font-display); font-size: 19px; }
+  #title .tip span { font-size: 13px; color: #4a5563; }
+  #title .bonus { font-size: 15px; }
+  #title .bonus b { color: var(--gold); }
+  #title .keys { display: flex; gap: 6px 16px; flex-wrap: wrap; justify-content: center; font-size: 14px; color: rgba(255, 255, 255, 0.9); }
+  #title .keys > span { display: inline-flex; align-items: center; gap: 4px; }
+  kbd { display: inline-block; min-width: 1.6em; padding: 2px 6px; border-radius: 5px; background: #f4f6f8; color: var(--ink);
+        font: 700 12px/1.4 var(--font-body); text-align: center; box-shadow: 0 2px 0 #9aa4b0; }
+  #title #start { display: inline-flex; align-items: center; gap: 12px; margin-top: 4px; padding: 14px 40px; border-radius: 14px;
+                  font-family: var(--font-display); font-size: 24px; box-shadow: 0 6px 0 #b8891c; transition: transform 0.08s, box-shadow 0.08s; }
+  #title #start:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #b8891c; }
+  #title #start:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8891c; }
+  #title #start kbd { font-size: 12px; }
+  #title.enter { animation: rise 0.45s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #title.enter { animation: none; } #title #start { transition: none; } }
+
+  /* request board (mission mode), top left; the debug HUD only with ?debug */
+  #hud { display: none; }
+  body.debug:not(.menu) #hud { display: block; top: auto; bottom: 46px; }
+  #round[data-mode="mission"] .timed, #round[data-mode="timed"] .mission { display: none; }
+  #board { position: fixed; left: 12px; top: 10px; width: 270px; padding: 10px; border-radius: 14px;
+           background: rgba(20, 30, 40, 0.62); color: #fff; pointer-events: none; }
+  body.menu #board, body.menu #controls, body.timed #board { display: none; }
+  #board h2 { margin: 0 0 8px; font: 700 15px/1 var(--font-display); letter-spacing: 0.02em; }
+  #missions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  #missions .card { position: relative; display: flex; gap: 10px; align-items: center; padding: 8px 10px;
+                    border-radius: 10px; background: #fffdf5; color: var(--ink); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+                    animation: slidein 0.3s ease-out; }
+  #missions .card .ic { font-size: 26px; line-height: 1; }
+  #missions .card b { display: block; font-size: 14px; }
+  #missions .card small { display: block; font-size: 12px; color: #4a5563; margin-top: 2px; }
+  #missions .card .stamp { display: none; }
+  #missions .card.done { background: #fff3c4; }
+  #missions .card.done .stamp { display: block; position: absolute; right: 8px; top: 50%; padding: 2px 8px;
+        border: 2px solid #c0392b; border-radius: 6px; color: #c0392b; font: 700 13px/1.3 var(--font-display);
+        background: rgba(255, 255, 255, 0.85); transform: translateY(-50%) rotate(-8deg); animation: stamp 0.25s ease-out; }
+  #missions .card.all { justify-content: center; font-weight: 700; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+  @keyframes stamp { from { transform: translateY(-50%) rotate(-8deg) scale(1.8); opacity: 0; } to { transform: translateY(-50%) rotate(-8deg) scale(1); opacity: 1; } }
+  .dex-label { margin: 10px 0 4px; font-size: 12px; opacity: 0.85; }
+  #dex { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+  #dex span { display: grid; place-items: center; height: 26px; border-radius: 6px; font-size: 16px;
+              background: rgba(255, 255, 255, 0.12); border: 1px dashed rgba(255, 255, 255, 0.4); color: rgba(255, 255, 255, 0.6); }
+  #dex span.seen { background: rgba(255, 255, 255, 0.92); border: 1px solid #fff; }
+  #controls { position: fixed; left: 12px; bottom: 10px; padding: 5px 10px; border-radius: 8px; background: rgba(20, 30, 40, 0.55);
+              color: #fff; font-size: 12px; pointer-events: none; }
+  #title .buttons, #result .buttons { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .screen button.sub { background: rgba(255, 255, 255, 0.92); box-shadow: 0 6px 0 #9aa4b0; }
+  #title button.sub { padding: 14px 24px; border-radius: 14px; font-family: var(--font-display); font-size: 18px; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) { #missions .card, #missions .card.done .stamp { animation: none; } }
 
   /* "어떤 원리일까?" overlay: shapes on a canvas, the formula in a panel */
   #principle { position: fixed; inset: 0; pointer-events: none; }
@@ -75,6 +150,370 @@
                      line-height: 1.5; pointer-events: none; }
   #principle-panel[hidden] { display: none; }
   #principle-panel b { color: #ffd35c; }
+
+  /* ================================================================ film-camera theme
+     cream paper panels, ink text, sunset orange accents, handwritten captions on polaroids */
+  :root { --paper: #fff7ea; --paper-edge: #e6d2b0; --ink: #3a2c22; --ink-soft: #6b5848; --sunset: #e66a3c;
+          --sunset-ink: #b8481a; --tape: rgba(255, 236, 170, 0.8);
+          --font-display: 'YPairing', system-ui, sans-serif; --font-hand: 'Simsimche', system-ui, sans-serif;
+          --font-body: 'Simsimche', system-ui, sans-serif; }
+  html, body { background: #f4c99d; }
+  #round, #board, #controls, #lockhint {
+    background: rgba(255, 247, 234, 0.94); color: var(--ink); border: 1px solid var(--paper-edge);
+    box-shadow: 0 3px 0 rgba(58, 44, 34, 0.22); }
+  #round { border-radius: 999px; font-family: var(--font-display); font-size: 19px; }
+  #round b { color: var(--sunset-ink); }
+  #board h2 { font-family: var(--font-display); font-size: 17px; color: var(--ink); }
+  #missions .card { background: #fff; border: 1px solid #efe1c8; box-shadow: 0 2px 0 rgba(58, 44, 34, 0.18); }
+  #missions .card.done { background: #ffeec0; }
+  .dex-label { color: var(--ink-soft); opacity: 1; font-weight: 700; }
+  #dex span { background: rgba(58, 44, 34, 0.05); border: 1px dashed rgba(58, 44, 34, 0.35); color: var(--ink-soft); }
+  #dex span.seen { background: #fff; border: 1px solid var(--paper-edge); }
+  #controls { font-size: 12px; }
+
+  /* polaroid: a white card, the photo, a handwritten caption under it */
+  .polaroid { position: relative; margin: 0; width: 236px; padding: 10px 10px 12px; box-sizing: border-box;
+              background: #fffdf8; border-radius: 3px; color: var(--ink); font-family: var(--font-hand);
+              box-shadow: 0 12px 26px rgba(40, 25, 15, 0.35), 0 1px 0 #e9dcc6; transform: rotate(var(--tilt, -3deg)); }
+  .polaroid .photo { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #2e2722; }
+  .polaroid .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .polaroid .film { position: absolute; inset: 0; background: linear-gradient(160deg, #40362d, #2a231e); opacity: 0; }
+  .polaroid figcaption { padding-top: 8px; line-height: 1.2; }
+  .polaroid .line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .polaroid .who { font-size: 22px; font-weight: 700; }
+  .polaroid .score { font-family: var(--font-display); font-size: 24px; color: var(--sunset-ink); white-space: nowrap; }
+  .polaroid.best .score::before { content: '★ '; }
+  .polaroid .advice { font-size: 17px; margin-top: 2px; }
+  .polaroid .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .polaroid .tags span { padding: 0 7px; background: #ffe08a; border-radius: 2px; font-size: 16px; font-weight: 700;
+                         transform: rotate(-1.5deg); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
+
+  /* viewfinder composition guide: ◎ intersections, + main animal centre, ● when it is on an intersection */
+  #viewfinder .pt { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; box-sizing: border-box; border-radius: 50%;
+                    border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+  #viewfinder .pt::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.9); }
+  #viewfinder .pt.ok { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-color: #fff; background: rgba(255, 196, 90, 0.55); }
+  #viewfinder .pt.ok::after { inset: 8px; background: #fff; border-color: #fff; }
+  #viewfinder .aim { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+  #viewfinder .aim[hidden] { display: none; }
+  #viewfinder .aim::before, #viewfinder .aim::after { content: ''; position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+  #viewfinder .aim::before { left: 10px; top: 0; width: 2px; height: 22px; }
+  #viewfinder .aim::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  #viewfinder .comp { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px;
+                      background: rgba(255, 247, 234, 0.94); color: var(--ink); font: 15px/1.3 var(--font-display); white-space: nowrap; }
+  #viewfinder .comp:empty { display: none; }
+
+  /* compass bar: top centre, the request board animals on it */
+  #compass { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); width: 400px; height: 85px; max-width: calc(100vw - 24px);
+             pointer-events: none; }   /* no panel: white marks with dark outlines drawn straight over the scene */
+  body.menu #compass, body.timed #compass { display: none; }
+  #round { top: 100px; }
+  #lockhint { top: 146px; }
+
+  /* request board: a bit larger */
+  #board { width: 340px; padding: 12px; }
+  #board h2 { font-size: 20px !important; margin-bottom: 10px; }
+  #missions { gap: 8px; }
+  #missions .card { padding: 10px 12px; gap: 12px; }
+  #missions .card .ic { font-size: 32px; }
+  #missions .card b { font-size: 16px; }
+  #missions .card small { font-size: 13px; line-height: 1.4; }
+  #missions .card.done .stamp { font-size: 15px; }
+  .dex-label { font-size: 13px; }
+  #mqueue { margin: 8px 2px 0; font-size: 13px; color: var(--ink-soft); }
+  #mqueue:empty { display: none; }
+  #dex span { height: 30px; font-size: 18px; }
+
+  /* the score popup: slides in at the bottom left and develops (dark -> photo, never a bright flash) */
+  #popup { position: fixed; left: 18px; bottom: 58px; pointer-events: none; }
+  .polaroid .photo img:not([src]) { visibility: hidden; }   /* until the JPEG is ready */
+  #popup .polaroid { width: 250px; }
+  #popup .film { opacity: 1; }                                   /* undeveloped until the JPEG is ready */
+  #popup.show { animation: slip 3.8s ease-out forwards; }
+  #popup.show .loaded .film { animation: develop 1.4s ease-in both; }
+  #popup.show .loaded .photo img { animation: tone 1.8s ease-out both; }
+  @keyframes slip { 0% { opacity: 0; transform: translateY(48px); } 9% { opacity: 1; transform: none; }
+                    88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(14px); } }
+  @keyframes develop { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes tone { from { filter: sepia(0.8) saturate(0.4); } to { filter: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    #popup.show { animation: fadeonly 3.8s linear forwards; }
+    @keyframes fadeonly { 0% { opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+  }
+
+  /* the album (result screen): photos pinned on a cork board */
+  #result { justify-content: flex-start; gap: 16px; padding: 24px 16px 22px; box-sizing: border-box; overflow-y: auto;
+            color: var(--ink); text-shadow: none; background-color: #b08354;
+            background-image: radial-gradient(rgba(60, 35, 15, 0.22) 1px, transparent 1.6px),
+                              radial-gradient(rgba(255, 235, 200, 0.16) 1px, transparent 1.6px),
+                              radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(50, 28, 12, 0.45) 100%);
+            background-size: 7px 7px, 11px 11px, 100% 100%; background-position: 0 0, 3px 5px, 0 0; }
+  #result .album-head { position: relative; padding: 10px 34px 10px; background: var(--paper); border-radius: 2px;
+                        box-shadow: 0 8px 18px rgba(40, 25, 15, 0.3); transform: rotate(-1deg); }
+  #result .album-head::before, #result .polaroid::before {
+    content: ''; position: absolute; top: -11px; left: 50%; width: 86px; height: 22px; background: var(--tape);
+    transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+  #result h1 { font-family: var(--font-display); font-size: 30px; font-weight: 700; }
+  #res-total { font-family: var(--font-display); font-size: 38px; color: var(--sunset-ink); line-height: 1.1; }
+  #result p { font-size: 15px; }
+  #res-record:empty { display: none; }
+  #res-record { font-family: var(--font-display); color: var(--sunset-ink); }
+  #res-best { display: flex; gap: 34px; flex-wrap: wrap; justify-content: center; align-items: flex-start; max-width: 94vw; padding-top: 8px; }
+  #res-best .polaroid { width: min(25vw, 290px); text-align: left; }
+  #res-best .empty { padding: 16px 24px; background: var(--paper); border-radius: 2px; transform: rotate(1deg); }
+  .polaroid .rank { position: absolute; top: -14px; right: -14px; display: grid; place-items: center; width: 46px; height: 46px;
+                    border-radius: 50%; background: var(--sunset); color: #fff; font: 18px/1 var(--font-display);
+                    box-shadow: 0 3px 0 #a2401a; transform: rotate(8deg); }
+  #res-roll-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 94vw; }
+  #res-roll-wrap[hidden] { display: none; }
+  .roll-label { padding: 2px 14px; background: var(--paper); font-family: var(--font-hand); font-size: 19px !important; font-weight: 700;
+                transform: rotate(1deg); box-shadow: 0 3px 8px rgba(40, 25, 15, 0.25); }
+  #res-roll { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  #res-roll .polaroid { width: 132px; padding: 6px 6px 8px; box-shadow: 0 6px 14px rgba(40, 25, 15, 0.3); }
+  #res-roll .polaroid::before { width: 50px; height: 14px; top: -7px; }
+  #res-roll .who { font-size: 16px; }
+  #res-roll .score { font-size: 17px; }
+  #result .buttons { margin-top: 4px; }
+  #result button { font-family: var(--font-display); box-shadow: 0 5px 0 #b8891c; }
+  #result button.sub { box-shadow: 0 5px 0 #9aa4b0; }
+  #result button:focus-visible { outline-color: var(--ink); }
+
+  /* the lobby: a warm sunset vignette over the live village */
+  #title { background: radial-gradient(ellipse at 50% 42%, rgba(60, 30, 20, 0.55) 0%, rgba(60, 30, 20, 0.7) 60%, rgba(35, 18, 12, 0.88) 100%); }
+  #title .tip { background: var(--paper); }
+  #title .tip svg rect[fill="#ffd35c"], #title .tip svg circle[fill="#ffd35c"] { fill: #ffb36b; }
+
+  /* ================================================================ lobby: logo + one paper sheet of instructions */
+  #title { gap: 10px; padding: 8px 24px 14px; }
+  /* a bigger title with more room inside the viewfinder frame (it felt cramped) */
+  #title .logo { padding: 30px 96px 26px; }
+  #title .logo .corner { width: 44px; height: 44px; }
+  #title .logo .rec { left: 14px; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 7px;
+                      border-radius: 4px; background: rgba(15, 22, 30, 0.75); font: 700 11px/1 var(--font-display); letter-spacing: 0.12em; }
+  #title .logo .rec::before { content: ''; width: 7px; height: 7px; margin: 0; border-radius: 50%; background: #ff6b5c; }
+  #title .eyebrow { margin-top: 8px; margin-bottom: 10px; font-size: 15px; }
+  #title h1 { font-size: clamp(48px, 7vw, 92px); }
+  #title h1 .sec { align-items: center; padding: 0.1em 0.24em 0.06em; line-height: 1; }
+  #title .sheet { display: flex; flex-direction: column; gap: 12px; width: min(1040px, 94vw); box-sizing: border-box; padding: 18px 22px 16px;
+                  border-radius: 18px; background: rgba(255, 247, 234, 0.97); color: var(--ink); text-align: left; text-shadow: none;
+                  box-shadow: 0 10px 30px rgba(20, 10, 5, 0.4); }
+  #title .sheet h2 { margin: 0 0 10px; font: 19px/1.2 var(--font-display); color: var(--ink); text-align: center; letter-spacing: 0.02em; }
+  #title .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  #title .steps > li { position: relative; padding: 16px 14px 12px; border-radius: 12px; background: #fff; border: 1px solid #efe1c8;
+                       box-shadow: 0 3px 0 rgba(58, 44, 34, 0.12); }
+  #title .steps .num { position: absolute; top: -11px; left: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+                       background: var(--sunset); color: #fff; font: 14px/1 var(--font-display); }
+  #title .steps b { display: block; margin-bottom: 6px; font: 17px/1.25 var(--font-display); color: var(--ink); }
+  #title .steps ul { margin: 0; padding: 0 0 0 16px; font-size: 14px; line-height: 1.5; color: #4a3a2d; }
+  #title .steps .k { display: inline-block; margin: 0 2px; padding: 0 6px; border-radius: 4px; background: #f3e6cf; color: var(--ink);
+                     font: 700 13px/1.6 var(--font-body); }
+  #title .steps ul li { margin: 1px 0; }
+  #title .steps ul li::marker { color: var(--sunset); }
+  #title .sheet em { font-style: normal; font-weight: 700; color: var(--sunset-ink); }
+  #title .sheet kbd { font-size: 11px; padding: 1px 5px; }
+  #title .tips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  #title .tip { display: grid; grid-template-columns: 42px 1fr; align-items: center; column-gap: 10px; row-gap: 1px; padding: 10px 12px;
+                border-radius: 12px; background: #fff; border: 1px solid #efe1c8; box-shadow: none; color: var(--ink); text-align: left; }
+  #title .tip svg { grid-row: span 2; width: 42px; height: 30px; margin: 0; }
+  #title .tip strong { font: 15px/1.2 var(--font-display); }
+  #title .tip span { font-size: 13px; line-height: 1.35; color: #5b4a3c; }
+  #title .bonus { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #4a3a2d; text-align: center; }
+  #title .bonus b { color: var(--sunset-ink); }
+  #title .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding-top: 12px; border-top: 1px dashed #e0cba8;
+                 font-size: 13px; color: #4a3a2d; }
+
+  /* lobby v3: no paper sheet behind the instructions, bigger text, Korean wraps at word boundaries */
+  #title .sheet { gap: 12px; width: min(1120px, 96vw); padding: 0; background: none; box-shadow: none; border-radius: 0;
+                  color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+  #title .sheet, #title .sheet * { word-break: keep-all; overflow-wrap: break-word; }
+  #title .sheet h2 { margin: 0 0 12px; font-size: 22px; color: #fff; }
+  #title .steps { gap: 14px; }
+  #title .steps > li { padding: 18px 16px 14px; text-shadow: none; }
+  #title .steps .num { width: 28px; height: 28px; top: -13px; font-size: 16px; }
+  #title .steps b { font-size: 20px; margin-bottom: 8px; }
+  #title .steps ul { font-size: 15.5px; line-height: 1.55; }
+  #title .steps .k { font-size: 13px; }
+  #title .tips { gap: 12px; }
+  #title .tip { padding: 11px 14px; text-shadow: none; grid-template-columns: 46px 1fr; }
+  #title .tip svg { width: 46px; height: 33px; }
+  #title .tip strong { font-size: 17px; }
+  #title .tip span { font-size: 14.5px; }
+  #title .bonus { margin-top: 12px; font-size: 16px; color: #fff; }
+  #title .bonus b { color: var(--gold); }
+  #title .keys { padding-top: 0; border-top: 0; font-size: 15px; color: rgba(255, 255, 255, 0.95); gap: 6px 20px; }
+  #title .keys kbd { font-size: 12px; }
+  button, input, kbd { font-family: inherit; }
+  button { font-family: var(--font-display); }
+  #title .buttons { width: 100%; justify-content: center; }
+  #title #start { padding: 14px 56px; }
+
+  /* album: captions never break inside a name, every photo is a button that opens the viewer */
+  .polaroid .line { min-width: 0; }
+  .polaroid .who { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: keep-all; }
+  .polaroid .score { flex: none; }
+  #result button.zoom { all: unset; display: block; cursor: zoom-in; border-radius: 4px; transition: transform 0.12s; }
+  #result button.zoom:hover { transform: translateY(-4px); }
+  #result button.zoom:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  #res-hint { margin: 0; padding: 2px 12px; border-radius: 999px; background: rgba(255, 247, 234, 0.85); font-size: 14px !important; }
+  #res-hint[hidden] { display: none; }
+  #res-roll-wrap { width: min(1180px, 94vw); max-width: none; }
+  #res-roll { display: grid; grid-template-columns: repeat(auto-fill, 230px); justify-content: center; gap: 26px 22px; width: 100%; }
+  #res-roll .polaroid { width: 230px; padding: 8px 8px 10px; }
+  #res-roll .polaroid::before { width: 70px; height: 18px; top: -9px; }
+  #res-roll .who { font-size: 18px; }
+  #res-roll .score { font-size: 20px; }
+  #result { padding-bottom: 40px; }
+  /* viewer: one photo large over the album */
+  #viewer { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+            background: rgba(25, 14, 6, 0.86); }
+  #viewer[hidden] { display: none; }
+  #viewer .polaroid.big { width: min(80vw, calc((100vh - 230px) * 1.6 + 28px)); padding: 14px 14px 16px; --tilt: 0deg; cursor: default; }
+  #viewer .polaroid.big .who { font-size: 28px; }
+  #viewer .polaroid.big .score { font-size: 30px; }
+  #viewer .polaroid.big .advice { font-size: 19px; }
+  #viewer .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border: 0; border-radius: 50%;
+                 background: rgba(255, 247, 234, 0.92); color: var(--ink); font: 36px/1 var(--font-display); cursor: pointer; }
+  #viewer .nav[hidden] { display: none; }
+  #viewer-prev { left: 3vw; }
+  #viewer-next { right: 3vw; }
+  #viewer-bar { display: flex; align-items: center; gap: 16px; color: #fff; font-size: 16px; }
+  #viewer-close { padding: 8px 20px; border: 0; border-radius: 10px; background: var(--gold); color: var(--ink); font: 16px var(--font-display); cursor: pointer; }
+  #viewer button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* in-round HUD: only the clock under the compass, no panel (white with a dark outline like the compass) */
+  #round { top: 88px; padding: 0; gap: 0; background: none; border: 0; box-shadow: none; border-radius: 0;
+           color: #fff; font-size: 24px; text-shadow: 0 0 3px rgba(25, 15, 8, 0.9), 0 1px 2px rgba(25, 15, 8, 0.9); }
+  #round b { color: #fff; }
+  /* request board: larger */
+  #board { width: 410px; padding: 16px; border-radius: 16px; }
+  #board h2 { font-size: 24px !important; margin-bottom: 12px; }
+  #missions .card { padding: 14px 16px; gap: 14px; border-radius: 12px; }
+  #missions .card .ic { font-size: 40px; }
+  #missions .card b { font-size: 20px; }
+  #missions .card small { font-size: 15px; line-height: 1.45; margin-top: 4px; }
+  #missions .card.done .stamp { font-size: 18px; }
+  #mqueue { font-size: 14px; }
+  .dex-label { font-size: 15px; margin-top: 12px; }
+  #dex { gap: 4px; }
+  #dex span { height: 38px; font-size: 22px; }
+  /* panda alert under the request card: text, an outline and a colour (never colour alone) */
+  #panda { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; font: 17px/1.35 var(--font-display);
+           background: #fff; color: var(--ink); border: 2px dashed #c9b28d; }
+  #panda.out { background: #ffe08a; border: 2px solid var(--sunset); color: var(--ink); }
+  #panda:empty { display: none; }
+
+  /* ================================================================ request board: a page of a notebook
+     ruled lines, a red margin, binding holes along the top, handwriting; a request is a to-do line */
+  #board { width: 410px; padding: 34px 18px 18px 54px; border: 0; border-radius: 4px 4px 8px 8px; transform: rotate(-0.6deg);
+           background-color: #fffdf3;
+           background-image:
+             radial-gradient(circle at 50% 13px, #8a7a66 0 5px, transparent 6px),
+             linear-gradient(90deg, transparent 40px, rgba(220, 80, 80, 0.55) 40px 42px, transparent 42px),
+             repeating-linear-gradient(transparent 0 31px, rgba(90, 140, 200, 0.28) 31px 32px);
+           background-size: 28px 26px, 100% 100%, 100% 32px;
+           background-repeat: repeat-x, no-repeat, repeat;
+           background-position: 6px 0, 0 0, 0 18px;
+           box-shadow: 0 10px 24px rgba(30, 18, 8, 0.35), 0 1px 0 #e9dcc6; color: var(--ink); }
+  #board h2 { margin: 0 0 6px; font: 26px/32px var(--font-display) !important; color: var(--ink); }
+  #board h2::after { content: ''; display: block; width: 120px; height: 3px; margin-top: 2px; border-radius: 2px; background: var(--sunset); opacity: 0.7; }
+  #missions { gap: 0; }
+  #missions .card { gap: 10px; padding: 4px 0; background: none; border: 0; border-radius: 0; box-shadow: none; align-items: flex-start; }
+  #missions .card::before { content: ''; flex: none; width: 20px; height: 20px; margin-top: 6px; border: 2px solid var(--ink); border-radius: 3px; background: #fff; }
+  #missions .card .ic { font-size: 30px; line-height: 32px; }
+  #missions .card b { font: 22px/32px var(--font-body); }
+  #missions .card small { font-size: 17px; line-height: 32px; color: #4a3a2d; margin: 0; }
+  #missions .card.done { background: none; }
+  #missions .card.done::before { content: '✓'; display: grid; place-items: center; color: #c0392b; font: 700 18px/1 var(--font-body); }
+  #missions .card.done b { text-decoration: line-through; text-decoration-color: #c0392b; text-decoration-thickness: 2px; }
+  #missions .card.done .stamp { right: 0; border-radius: 50%; padding: 10px 6px; font-size: 16px; transform: translateY(-50%) rotate(-14deg); }
+  #missions .card.all { font: 22px/32px var(--font-body); }
+  #missions .card.all::before { display: none; }
+  #panda { margin: 10px 0 2px; border-radius: 2px; transform: rotate(0.8deg); box-shadow: 0 3px 6px rgba(30, 18, 8, 0.18); }
+  #mqueue { margin: 6px 0 0; font-size: 15px; line-height: 32px; color: var(--ink-soft); }
+  .dex-label { margin: 6px 0 2px; font: 17px/32px var(--font-body); color: var(--ink); font-weight: 400; }
+  #dex span { height: 38px; border-radius: 50%; background: none; border: 2px dashed rgba(58, 44, 34, 0.35); color: var(--ink-soft); }
+  #dex span.seen { background: rgba(255, 224, 138, 0.6); border: 2px solid var(--sunset); }
+
+  /* key hints, bottom left: no panel, white with a dark outline */
+  #controls { padding: 0; background: none; border: 0; box-shadow: none; color: #fff; font-size: 14px;
+              text-shadow: 0 0 3px rgba(25, 15, 8, 0.95), 0 1px 2px rgba(25, 15, 8, 0.9); }
+  #controls kbd { text-shadow: none; }
+
+  /* lobby: "?" button, bottom right, opens the explanation of the scoring */
+  #guide-open { display: none; }
+  body.menu #title:not([hidden]) ~ #guide-open, #title:not([hidden]) + #guide-open { display: flex; }
+  #guide-open { position: fixed; right: 22px; bottom: 20px; z-index: 6; align-items: center; gap: 10px; padding: 6px 16px 6px 6px;
+                border: 0; border-radius: 999px; background: rgba(255, 247, 234, 0.95); color: var(--ink); cursor: pointer;
+                font: 16px var(--font-display); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); }
+  #guide-open .q { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sunset); color: #fff;
+                   font: 26px/1 var(--font-display); }
+  #guide-open:focus-visible, #guide button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  /* the explanation screen */
+  #guide { z-index: 10; justify-content: flex-start; overflow-y: auto; padding: 28px 16px; box-sizing: border-box; background: rgba(25, 14, 6, 0.82); }
+  #guide .paper { width: min(980px, 94vw); padding: 26px 32px 22px; box-sizing: border-box; border-radius: 6px; text-align: left; color: var(--ink);
+                  text-shadow: none; background: #fffdf5; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); }
+  #guide h1 { font: 34px/1.2 var(--font-display); margin: 0 0 8px; }
+  #guide .lead { font-size: 17px; line-height: 1.6; color: #4a3a2d; margin: 0 0 6px; }
+  #guide article { padding: 16px 0; border-top: 1px dashed #e0cba8; }
+  #guide h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 23px/1.3 var(--font-display); }
+  #guide h2 small { font: 14px var(--font-body); color: var(--ink-soft); }
+  #guide .n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sunset); color: #fff; font-size: 17px; }
+  #guide .row { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: center; }
+  #guide svg { width: 300px; height: auto; font-family: var(--font-body); fill: #3a2c22; }
+  #guide p { margin: 0 0 8px; font-size: 16.5px; line-height: 1.65; }
+  #guide b { color: var(--sunset-ink); }
+  #guide code { font-family: Consolas, monospace; font-size: 14px; padding: 0 4px; border-radius: 4px; background: #f3e6cf; }
+  #guide .formula { font: 19px/1.8 var(--font-display); padding: 10px 16px; border-radius: 8px; background: #fff3d6; }
+  #guide .formula span { font: 14px var(--font-body); color: var(--ink-soft); }
+  #guide .buttons { display: flex; justify-content: center; margin-top: 10px; }
+  #guide-close { padding: 10px 28px; border: 0; border-radius: 10px; background: var(--gold); color: var(--ink); font: 18px var(--font-display); cursor: pointer;
+                 box-shadow: 0 5px 0 #b8891c; }
+  @media (max-width: 760px) { #guide .row { grid-template-columns: 1fr; } }
+
+  /* the request notebook and, under it (outside the notebook), the panda alert as a sticky note */
+  #leftcol { position: fixed; left: 12px; top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; pointer-events: none; }
+  #leftcol #board { position: static; }
+  body.menu #leftcol, body.timed #leftcol { display: none; }
+  #leftcol #panda { margin: 0 0 0 18px; max-width: 360px; transform: rotate(1.2deg); box-shadow: 0 6px 14px rgba(30, 18, 8, 0.3); }
+  #leftcol #panda:not(.out) { background: rgba(255, 253, 243, 0.95); }
+
+  /* lobby: always the wide layout; .fit is zoomed down (never up) so it fits any landscape window */
+  #title .fit { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 1180px; max-width: none; }
+  #title .fit .sheet { width: 1120px; }   /* fixed: the zoom does the shrinking, not the layout */
+  #title .eyebrow { margin-top: -6px; margin-bottom: 14px; }
+  #title .buttons { margin-top: 16px; }
+  #title .tip { grid-template-columns: 46px 1fr; padding: 12px 14px; }
+  #title .tip svg { grid-row: auto; }
+  #title .tip span { font-size: 16px; line-height: 1.35; color: var(--ink); }
+  /* windows that are too narrow or portrait: a message instead of a squashed game */
+  #narrow { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+            background: #2a1c12; color: #fff; text-align: center; font-family: var(--font-body); }
+  #narrow[hidden] { display: none; }
+  #narrow b { display: block; margin-bottom: 10px; font: 28px var(--font-display); color: var(--gold); }
+  #narrow p { margin: 0; font-size: 18px; line-height: 1.6; }
+  #narrow > div { max-width: min(440px, 88vw); word-break: keep-all; }
+
+  /* explanation screen v2: a summary line per step, a 4-step strip, three small cards, a worked example */
+  #guide h1 { font-size: 32px; }
+  #guide .paper, #guide .paper * { word-break: keep-all; overflow-wrap: break-word; }
+  #guide .flow { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 4px; padding: 0; }
+  #guide .flow li { position: relative; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px;
+                    background: #fff3d6; font: 16px/1.3 var(--font-body); }
+  #guide .flow li + li::before { content: '→'; position: absolute; left: -10px; color: var(--sunset-ink); font-weight: 700; }
+  #guide .flow b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--sunset); color: #fff;
+                   font: 15px/1 var(--font-display); }
+  #guide .sum { font: 19px/1.5 var(--font-display); color: var(--ink); margin: 0 0 12px; }
+  #guide ul { margin: 0; padding-left: 20px; font-size: 17px; line-height: 1.7; }
+  #guide ul li::marker { color: var(--sunset); }
+  #guide .more { margin: 12px 0 0; padding: 10px 14px; border-left: 4px solid #e0cba8; background: #fbf5e8; font-size: 15px; line-height: 1.65; color: #5b4a3c; }
+  #guide .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  #guide .three .card { padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #efe1c8; }
+  #guide .three svg { width: 100%; max-width: 180px; display: block; margin: 0 auto 6px; }
+  #guide .three b { display: block; font: 19px var(--font-display); color: var(--ink); margin-bottom: 4px; }
+  #guide .three p { margin: 0; font-size: 16px; line-height: 1.55; }
+  #guide .example { margin: 12px 0; padding: 12px 16px; border-radius: 10px; border: 2px dashed #e0b77d; font-size: 17px; line-height: 1.75; }
+  #guide .example b { color: var(--sunset-ink); }
+  #guide .credit { margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); text-align: center; }
 </style>
 <script type="importmap">
 {
@@ -88,9 +527,9 @@
 <body>
 <div id="hud">
   <span class="count">찍은 사진 <b id="photos">0</b>장</span><br>
-  우클릭 누른 채로: 뷰파인더 (마우스로 둘러보기), 그 상태에서 좌클릭 / Space: 찰칵<br>
-  WASD move, Shift sprint, F throw ball, E wave<br>
-  Click: select or walk there (also on the minimap), drag: turn camera, wheel: zoom<br>
+  마우스 이동: 시점 돌리기 (화면을 한 번 클릭하면 마우스 고정, Esc로 풀기)<br>
+  우클릭 누른 채로: 뷰파인더, 그 상태에서 좌클릭: 찰칵, C: 셀카 / Space: 점프<br>
+  WASD move, Shift sprint, F throw ball, E wave, wheel: zoom<br>
   P 어떤 원리일까? (판정 과정 보기), B colliders, M mute, F12 screenshot<br>
   dog: <b id="dogstate">-</b> &nbsp; selected: <b id="selected">-</b> &nbsp; <span id="fps"></span>
 </div>
@@ -98,35 +537,220 @@
   <div class="third v" style="left: 33.333%"></div><div class="third v" style="left: 66.667%"></div>
   <div class="third h" style="top: 33.333%"></div><div class="third h" style="top: 66.667%"></div>
   <div class="frame"></div>
-  <div class="label">뷰파인더 · 좌클릭 / Space 로 찍기</div>
+  <i class="pt" data-x="-1" data-y="-1" style="left: 33.333%; top: 66.667%"></i><i class="pt" data-x="1" data-y="-1" style="left: 66.667%; top: 66.667%"></i>
+  <i class="aim" hidden></i>
+  <div class="comp" aria-live="polite"></div>
+  <div class="label">뷰파인더 · 좌클릭으로 찍기 · C 셀카</div>
 </div>
+<canvas id="compass" aria-label="나침반: 바라보는 방향과 의뢰 동물이 있는 방향"></canvas>
 <canvas id="principle"></canvas>
 <div id="principle-panel" hidden></div>
-<div id="round">
-  <span class="t">남은 시간 <b id="time">60</b>초</span>
-  <span>필름 <b id="film">10</b>/10</span>
-  <span>점수 <b id="total">0</b></span>
-  <span>종류 <b id="kinds">0</b>/9</span>
-  <span id="panda"></span>
+<div id="round" data-mode="mission">
+  <span class="t"><span class="timed">남은 시간 </span><span class="mission">시간 </span><b id="time">0</b><span class="timed">초</span></span>
+  <span class="timed">필름 <b id="film">10</b>/10</span>
+  <span class="timed">점수 <b id="total">0</b></span>
 </div>
-<div id="popup" hidden aria-live="polite">
-  <div class="score"></div><div class="advice"></div><div class="bonus"></div>
+<div id="leftcol">
+<aside id="board">
+  <h2>사진 의뢰</h2>
+  <ol id="missions"></ol>
+  <p id="mqueue"></p>
+  <div class="dex-label">동물 도감</div>
+  <div id="dex"></div>
+</aside>
+<p id="panda" aria-live="polite"></p>
 </div>
+<div id="controls"><kbd>우클릭</kbd> 뷰파인더 · <kbd>좌클릭</kbd> 찰칵 · <kbd>C</kbd> 셀카 · <kbd>Space</kbd> 점프 · <kbd>Shift</kbd> 달리기 · <kbd>F</kbd> 공 던지기 · <kbd>N</kbd> 의뢰 건너뛰기 · <kbd>Q</kbd> 그만하기</div>
+<div id="lockhint" hidden>화면을 클릭하면 마우스가 고정되고, 마우스를 움직여 시점을 돌릴 수 있어요</div>
+<div id="popup" hidden aria-live="polite"></div>
 <div id="title" class="screen" hidden>
-  <h1>60초 동물 사진사</h1>
-  <p>60초 동안 마을의 동물 15마리를 필름 10장으로 찍어요.<br>
-     크게, 3분할 교차점에, 안 가려지게 찍을수록 점수가 높아요. 희귀한 동물은 점수가 배로!</p>
-  <p>WASD 이동 · 우클릭 누른 채로 뷰파인더 · 좌클릭 / Space 찰칵</p>
-  <p id="title-best"></p>
-  <button id="start">시작 (Enter)</button>
+<div class="fit">
+  <div class="logo">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <span class="rec">REC</span>
+    <div class="eyebrow">ANIMAL PHOTOGRAPHER</div>
+    <h1><span class="sec">찰칵!</span>동물 사진사</h1>
+  </div>
+  <div class="sheet">
+    <section class="howto" aria-labelledby="howto-h">
+      <h2 id="howto-h">게임 방법</h2>
+      <ol class="steps">
+        <li><span class="num">1</span><b>의뢰 확인</b>
+          <ul><li>왼쪽 위 카드에서 지금 미션을 확인해요.</li><li>위쪽 나침반에서 동물의 방향을 확인할 수 있어요.</li><li>어려우면 <span class="k">N</span> 버튼을 눌러 건너뛰어요.</li></ul></li>
+        <li><span class="num">2</span><b>동물 찾기</b>
+          <ul><li>맵 곳곳에 숨은 동물을 찾아보세요.</li><li>여우와 사슴은 가까이 가면 도망가니 <em>멀리서 줌</em>으로 찍어보세요.</li><li>마지막에는 <em>판다랑 셀카</em>를 찍어요!</li></ul></li>
+        <li><span class="num">3</span><b>뷰파인더로 찰칵</b>
+          <ul><li><span class="k">우클릭</span>을 누르면 뷰파인더 모드가 돼요.</li><li>뷰파인더 상태에서 <span class="k">좌클릭</span>을 누르면 사진이 찍혀요.</li><li><span class="k">C</span> 버튼을 눌러 셀카도 찍을 수 있어요.</li></ul></li>
+      </ol>
+    </section>
+    <section class="scoring" aria-labelledby="tips-h">
+      <h2 id="tips-h">점수를 잘 받으려면</h2>
+      <div class="tips">
+        <div class="tip">
+          <svg viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="2" width="52" height="36" rx="4" fill="none" stroke="#3a2c22" stroke-width="3"/>
+            <rect x="14" y="9" width="28" height="22" rx="3" fill="#ffb36b" stroke="#3a2c22" stroke-width="2"/></svg>
+          <span>화면의 20~50%를 채워요</span>
+        </div>
+        <div class="tip">
+          <svg viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="2" width="52" height="36" rx="4" fill="none" stroke="#3a2c22" stroke-width="3"/>
+            <path d="M19.3 2v36M36.7 2v36M2 14h52M2 26h52" stroke="#3a2c22" stroke-width="1.5" opacity="0.5"/>
+            <circle cx="36.7" cy="26" r="5" fill="#ffb36b" stroke="#3a2c22" stroke-width="2"/></svg>
+          <span>아래쪽 ◎에 동물 가운데를 맞춰요</span>
+        </div>
+        <div class="tip">
+          <svg viewBox="0 0 56 40" aria-hidden="true"><path d="M4 20c7-11 15-15 24-15s17 4 24 15c-7 11-15 15-24 15S11 31 4 20z" fill="none" stroke="#3a2c22" stroke-width="3"/>
+            <circle cx="28" cy="20" r="8" fill="#ffb36b" stroke="#3a2c22" stroke-width="2"/><circle cx="28" cy="20" r="3" fill="#3a2c22"/></svg>
+          <span>나무·건물에 가려지지 않게</span>
+        </div>
+        <div class="tip">
+          <svg viewBox="0 0 56 40" aria-hidden="true"><rect x="8" y="6" width="40" height="30" rx="8" fill="#ffb36b" stroke="#3a2c22" stroke-width="3"/>
+            <circle cx="21" cy="19" r="4" fill="#3a2c22"/><circle cx="35" cy="19" r="4" fill="#3a2c22"/><path d="M22 28q6 4 12 0" fill="none" stroke="#3a2c22" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <span>나를 바라볼 때 찍어요</span>
+        </div>
+      </div>
+      <p class="bonus">5가지가 ✓면 20점씩, △면 10점씩 · 찍은 사진 아래 한마디를 참고해요<br><b>5개 모두 ✓ 인생샷</b> · <b>단체샷</b> · <b>공 문 강아지 액션샷</b>은 보너스!</p>
+    </section>
+    <div class="keys" aria-label="조작">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 이동</span>
+      <span><kbd>Shift</kbd> 달리기</span>
+      <span><kbd>Space</kbd> 점프</span>
+      <span><kbd>마우스</kbd> 시점</span>
+      <span><kbd>F</kbd> 공 던지기</span>
+      <span><kbd>N</kbd> 의뢰 건너뛰기</span>
+      <span><kbd>Q</kbd> 그만하고 앨범 보기</span>
+    </div>
+  </div>
+  <div class="buttons">
+    <button id="start">의뢰 시작</button>
+  </div>
 </div>
+</div>
+<div id="narrow" hidden role="alert">
+  <div><b>창을 가로로 더 넓혀 주세요</b><p>이 게임은 가로로 긴 화면(가로가 세로보다 넓고, 폭 900 px 이상)에서 플레이할 수 있어요.</p></div>
+</div>
+<button id="guide-open" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span><span class="t">어떤 원리일까?</span></button>
+<section id="guide" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="paper">
+    <header>
+      <h1 id="guide-title">찰칵! 하는 순간 무슨 일이 일어날까?</h1>
+      <p class="lead">셔터를 누르면 컴퓨터가 화면 속 동물마다 아래 4단계를 거쳐 점수를 매기고, 점수가 가장 높은 동물을 사진의 주인공으로 정해요.</p>
+      <ol class="flow" aria-label="4단계 요약">
+        <li><b>1</b>동물을 화면 위 네모로</li>
+        <li><b>2</b>네모로 잘림·크기·구도 재기</li>
+        <li><b>3</b>가려졌는지 레이저로 검사</li>
+        <li><b>4</b>체크리스트로 최종 점수</li>
+      </ol>
+    </header>
+
+    <article>
+      <h2><span class="n">1</span> 3D 동물을 화면 위 네모로 바꿔요 <small>수업 W09 · 좌표 변환</small></h2>
+      <p class="sum">카메라 렌즈가 3D 세상을 납작한 사진으로 찍듯, 동물을 감싼 상자를 화면 위로 옮겨요.</p>
+      <div class="row">
+        <svg viewBox="0 0 300 170" aria-hidden="true">
+          <path d="M20 85 L130 30 L130 140 Z" fill="#fff3d6" stroke="#3a2c22" stroke-width="2"/>
+          <circle cx="20" cy="85" r="5" fill="#3a2c22"/><text x="8" y="110" font-size="12">카메라</text>
+          <rect x="88" y="62" width="26" height="22" fill="#ffb36b" stroke="#3a2c22" stroke-width="2"/>
+          <text x="76" y="100" font-size="12">동물 상자</text>
+          <path d="M150 85 h22" stroke="#3a2c22" stroke-width="2" marker-end="url(#ar)"/>
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a2c22"/></marker></defs>
+          <rect x="185" y="35" width="100" height="100" fill="#fff" stroke="#3a2c22" stroke-width="2"/>
+          <rect x="222" y="62" width="34" height="30" fill="none" stroke="#e66a3c" stroke-width="3" stroke-dasharray="5 3"/>
+          <text x="232" y="82" font-size="13" fill="#b8481a">R</text>
+          <text x="196" y="152" font-size="11">찍힌 화면</text>
+        </svg>
+        <ul>
+          <li>동물을 딱 맞게 감싸는 상자의 <b>꼭짓점 8개</b>를 카메라 기준 화면 좌표로 바꿔요.</li>
+          <li>바뀐 8개 점을 모두 감싸는 가장 작은 네모가 <b>R</b>이에요. 이제부터 동물 대신 이 네모로 계산해요.</li>
+          <li>화면 좌표는 왼쪽 끝 −1, 오른쪽 끝 +1처럼 크기와 상관없는 숫자로 써요.</li>
+        </ul>
+      </div>
+      <p class="more">자세히: 꼭짓점에 (투영 행렬 × 뷰 행렬)을 곱해 (x, y, z, w)를 얻고, x와 y를 w로 나눠요(NDC). 카메라 뒤에 있는 점(w가 0 이하)을 그대로 나누면 위치가 뒤집히기 때문에, 카메라 바로 앞 평면에서 잘라서 써요(클리핑).</p>
+    </article>
+
+    <article>
+      <h2><span class="n">2</span> 네모로 세 가지를 재요 <small>수업 W09 · 클리핑</small></h2>
+      <p class="sum">사진 속 동물이 잘렸는지, 적당히 큰지, 좋은 자리에 있는지 봐요. 각각 0 ~ 1점이에요.</p>
+      <div class="three">
+        <div class="card"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="10" width="100" height="60" fill="#fff" stroke="#3a2c22" stroke-width="2"/>
+          <rect x="80" y="25" width="45" height="32" fill="rgba(255,179,107,0.5)" stroke="#e66a3c" stroke-width="2.5"/></svg>
+          <b>잘림</b><p>네모 중 화면 안에 들어온 비율. 반쯤 밖으로 나가면 0.5점, 0.3보다 작으면 "피사체 없음".</p></div>
+        <div class="card"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="10" width="100" height="60" fill="#fff" stroke="#3a2c22" stroke-width="2"/>
+          <rect x="45" y="27" width="30" height="24" fill="rgba(255,179,107,0.5)" stroke="#e66a3c" stroke-width="2.5"/></svg>
+          <b>크기</b><p>화면의 20 ~ 50%를 차지하면 ✓. 10 ~ 20%나 50 ~ 70%면 △, 그보다 작거나 크면 ✗.</p></div>
+        <div class="card"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="10" width="100" height="60" fill="#fff" stroke="#3a2c22" stroke-width="2"/>
+          <path d="M43 10v60M77 10v60M10 30h100M10 50h100" stroke="#3a2c22" opacity="0.4"/>
+          <circle cx="77" cy="50" r="6" fill="none" stroke="#3a2c22" stroke-width="2"/>
+          <rect x="65" y="40" width="24" height="20" fill="rgba(255,179,107,0.5)" stroke="#e66a3c" stroke-width="2.5"/></svg>
+          <b>구도</b><p>네모의 가운데가 아래쪽 3분할 교차점(◎)에 가까울수록 높아요. 동물이 클수록 조금 떨어져도 맞은 걸로 봐요.</p></div>
+      </div>
+      <p class="more">뷰파인더의 + 표시가 바로 이 네모의 가운데예요. + 가 ◎에 가까워져 구도 점수가 0.85를 넘으면 ◎가 ●로 바뀌어요.</p>
+    </article>
+
+    <article>
+      <h2><span class="n">3</span> 가려졌는지 레이저로 검사해요 <small>수업 W10 · ray–AABB 교차</small></h2>
+      <p class="sum">카메라에서 동물의 다섯 곳으로 레이저를 쏴서, 중간에 나무나 건물에 먼저 맞으면 그 부분은 가려진 거예요.</p>
+      <div class="row">
+        <svg viewBox="0 0 300 170" aria-hidden="true">
+          <circle cx="20" cy="85" r="5" fill="#3a2c22"/><text x="8" y="110" font-size="12">카메라</text>
+          <rect x="120" y="40" width="40" height="55" fill="#d9e4ef" stroke="#3a2c22" stroke-width="2"/>
+          <text x="112" y="34" font-size="11">나무·건물 상자</text>
+          <rect x="235" y="55" width="40" height="60" fill="#ffb36b" stroke="#3a2c22" stroke-width="2"/>
+          <path d="M20 85 L255 60" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="134" y="66" font-size="16" fill="#c0392b">✕</text>
+          <path d="M20 85 L255 105" stroke="#2e7d32" stroke-width="2"/>
+          <text x="236" y="132" font-size="11">동물</text>
+          <text x="22" y="158" font-size="11">✕ 먼저 맞음 = 가려짐 · 실선 = 안 막힘</text>
+        </svg>
+        <ul>
+          <li>동물의 <b>가운데·위·아래·왼쪽·오른쪽</b> 5곳으로 레이저(ray)를 쏴요.</li>
+          <li>안 막힌 레이저 수 ÷ 5 = <b>가림 점수</b>. 5개 중 4개가 통과하면 0.8점이에요.</li>
+          <li>화면 밖 동물은 레이저를 쏘지 않고 바로 빼서 시간을 아껴요.</li>
+        </ul>
+      </div>
+      <p class="more">자세히: 상자를 x, y, z 세 방향의 '두 벽 사이 구간(slab)'으로 보고, 레이저가 세 구간 안에 동시에 들어가 있는 때가 있으면 맞은 거예요(slab 방법).
+        또 마을 바닥을 8 m 바둑판으로 나눠 두고, 레이저가 지나가는 칸에 있는 상자만 검사해요(균일 격자). 결과는 똑같고 검사 횟수만 크게 줄어요.</p>
+    </article>
+
+    <article>
+      <h2><span class="n">4</span> 체크리스트로 최종 점수 <small>100점 만점</small></h2>
+      <p class="sum">앞에서 구한 값마다 ✓(20점) · △(10점) · ✗(0점)을 매겨서 더해요. 어디서 몇 점을 잃었는지 바로 보여요.</p>
+      <p class="formula">점수 = 안 잘림 + 크기 + 구도 + 안 가려짐 + 눈맞춤 (각 20점)</p>
+      <div class="example">
+        <b>예시</b> 강아지가 화면 안에 다 들어오고(✓ 안 잘림 20), 화면의 30%를 채우고(✓ 크기 20), 아래 ◎ 근처에 있고(✓ 구도 20),
+        레이저 5개 중 3개만 통과했고(△ 안 가려짐 10), 옆을 보고 있어요(✗ 눈맞춤 0).
+        <br>점수 = 20 + 20 + 20 + 10 + 0 = <b>70점</b> → 강아지 앞쪽으로 돌아가면 90점!
+      </div>
+      <ul>
+        <li><b>잘림</b>: 화면 안 비율 0.95 이상 ✓, 0.8 이상 △. <b>가림</b>: 레이저 5개 중 4개 이상 ✓, 3개 △. 하나도 안 통과하면 다른 항목과 상관없이 0점.</li>
+        <li><b>눈맞춤</b>: 동물이 보는 방향과 카메라 쪽 사이 각이 작을수록 높아요. 정면 근처 ✓, 비스듬하면 △, 옆모습·뒷모습은 ✗.</li>
+        <li>찍은 사진 아래 한마디는 가장 많이 깎인 항목을 보고 골라요.</li>
+      </ul>
+    </article>
+
+    <p class="credit">사진 판정은 three.js의 내장 판정 기능을 쓰지 않고 직접 구현했어요 (<code>web/photo.js</code>).</p>
+    <div class="buttons"><button id="guide-close">닫기 (Esc)</button></div>
+  </div>
+</section>
 <div id="result" class="screen" hidden>
-  <h1>결과</h1>
-  <div id="res-total">0</div>
-  <p id="res-count"></p>
-  <p id="res-record"></p>
+  <header class="album-head">
+    <h1 id="res-title">결과</h1>
+    <div id="res-total">0</div>
+    <p id="res-count"></p>
+    <p id="res-record"></p>
+  </header>
+  <p id="res-hint">사진을 누르면 크게 볼 수 있어요</p>
   <div id="res-best"></div>
-  <button id="again">한 판 더 (Enter)</button>
+  <div id="res-roll-wrap"><p class="roll-label" id="res-roll-label">필름 롤</p><div id="res-roll"></div></div>
+  <div class="buttons">
+    <button id="again">한 판 더 (Enter)</button>
+    <button id="to-title" class="sub">처음 화면</button>
+  </div>
+</div>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div id="viewer-photo"></div>
+  <button id="viewer-prev" class="nav" aria-label="이전 사진">&lsaquo;</button>
+  <button id="viewer-next" class="nav" aria-label="다음 사진">&rsaquo;</button>
+  <div id="viewer-bar"><span id="viewer-count"></span><button id="viewer-close">닫기 (Esc)</button></div>
 </div>
 <script>
   // show loading errors on screen (for example when the page was opened as file://)

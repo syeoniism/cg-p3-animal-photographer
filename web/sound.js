@@ -2,6 +2,8 @@
 //   - THREE.AudioListener sits on an "ears" object at the player's head, turned like the camera
 //   - each placed sound is a THREE.PositionalAudio: 'inverse' distance model, equal-power panning
 //   - roles, files and gains come from assets/sounds/sounds.json; M mutes
+//   - a UI role may list "layers" instead of "files": several takes played together, each
+//     { file, at (s delay), gain, rate } -- e.g. the shutter: curtain click + latch + film wind
 // Browsers start audio only after the first click or key press, so main.js calls resume() then.
 import * as THREE from 'three';
 
@@ -42,7 +44,8 @@ export class Sound {
     for (const [role, r] of Object.entries(roles)) {
       if (role.startsWith('_')) continue;
       this.roles[role] = r;
-      this.buffers[role] = await Promise.all(r.files.map((f) => loader.loadAsync(SOUNDS + f)));
+      const files = r.layers ? r.layers.map((l) => l.file) : r.files;
+      this.buffers[role] = await Promise.all(files.map((f) => loader.loadAsync(SOUNDS + f)));
     }
   }
 
@@ -61,6 +64,17 @@ export class Sound {
     const r = this.roles[role], takes = this.buffers[role];
     if (this.log) this.log.push([this.time, role]);   // test mode: remember what would play
     if (this.muted || !r || !takes || this.listener.context.state !== 'running') return;
+    if (r.layers) {                   // layered UI sound: every layer, each at its own delay
+      r.layers.forEach((l, i) => {
+        const a = new THREE.Audio(this.listener);
+        a.setBuffer(takes[i]);
+        a.setVolume((r.gain ?? 1) * (l.gain ?? 1) * volume);
+        if (l.rate) a.setPlaybackRate(l.rate);
+        a.play(l.at ?? 0);
+        a.source.onended = () => a.disconnect();
+      });
+      return;
+    }
     const buffer = takes[Math.floor(Math.random() * takes.length)];
     const gain = (r.gain ?? 1) * volume;
     if (pos === null || r.ui) {

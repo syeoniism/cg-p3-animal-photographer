@@ -46,7 +46,7 @@ P3에서 라이브러리 파일을 그대로(변환 없이 Ogg) `sounds.json` �
 
 | 역할 | 파일 | 원본 | 라이선스 |
 |---|---|---|---|
-| `shutter` 셔터 | `library/kenney-rpg-audio/metalClick.ogg` | Kenney RPG Audio | CC0 |
+| `shutter` 셔터 | 4개를 겹쳐 재생: `library/kenney-ui-audio/mouseclick1.ogg`(찰), `click2.ogg`(낮은 몸통), `library/kenney-rpg-audio/metalLatch.ogg`(칵, 45 ms 뒤), `library/kenney-ui-audio/switch33.ogg`(필름 감기, 200 ms 뒤) | Kenney UI Audio, Kenney RPG Audio | CC0 |
 | `jingle_start` 라운드 시작 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI00.ogg` | Kenney Music Jingles | CC0 |
 | `jingle_best` 인생샷 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI10.ogg` | Kenney Music Jingles | CC0 |
 | `jingle_end` 라운드 끝 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI16.ogg` | Kenney Music Jingles | CC0 |
@@ -79,6 +79,15 @@ P3에서 라이브러리 파일을 그대로(변환 없이 Ogg) `sounds.json` �
 | `assets/textures/PavingStones070` | https://ambientcg.com/view?id=PavingStones070 |
 | `assets/textures/Planks021` | https://ambientcg.com/view?id=Planks021 |
 | `assets/textures/Bricks090` | https://ambientcg.com/view?id=Bricks090 |
+
+## 글꼴
+
+`web/index.html`에서 `@font-face`로 불러옵니다(`assets/fonts/`, 인터넷 연결 필요 없음).
+
+| 글꼴 | 파일 | 쓰는 곳 | 출처 / 라이선스 |
+|---|---|---|---|
+| Y페어링체 Regular·Bold (YPairingFont) | `YPairingFont-Regular.ttf`, `YPairingFont-Bold.ttf` | 제목, 버튼, 점수 숫자, 의뢰판 제목·상단 줄, 나침반 방위 | © 2025 KT Y, https://www.yspotlight.com · 무료 배포 폰트. 배포처 사용 범위 확인 필요(파일 안 표기: All rights reserved) |
+| 그리운 심심체 Regular (Griun Simsimche) | `GriunSimsimche-Regular.ttf` | 그 밖의 모든 글자(설명, 카드, 조작 안내, 폴라로이드 손글씨 캡션, 원리 보기 글자) | © 타이비(TypeE) & 김성제, http://www.griun.co.kr · 무료 배포 폰트. 파일 수정은 사전 허가 필요(파일은 수정 없이 그대로 사용). 배포처 사용 범위 확인 필요 |
 
 ## 에셋을 더 쓰고 싶다면
 

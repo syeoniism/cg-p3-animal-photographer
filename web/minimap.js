@@ -5,6 +5,8 @@
 //   - three.js culls objects outside the camera frustum by itself
 //   - icons live on layer 1, which only the minimap camera renders
 //   - clicking the map makes the player walk to that spot
+//   - every animal is a small dot in its species color with a dark rim (the player is an arrow,
+//     the ball a smaller red dot); the panda's dot hides with the panda
 import * as THREE from 'three';
 
 export const SIZE = 240;     // CSS pixels
@@ -20,6 +22,12 @@ function icon(geometry, color, order) {
   m.layers.set(ICON_LAYER);
   return m;
 }
+
+// species -> dot color on the minimap
+export const ANIMAL_COLORS = {
+  dog: 0xf28c26, chick: 0xffd93b, bunny: 0xf3c6d8, cat: 0x9aa3ad, parrot: 0x3cc35a,
+  pig: 0xff8fb8, fox: 0xe2601c, deer: 0xa8743f, panda: 0xf4f4f4,
+};
 
 function arrowShape(size) {         // triangle pointing along +Y in shape space
   const s = new THREE.Shape();
@@ -37,7 +45,6 @@ export class Minimap {
     const s = RANGE * 0.07;          // icon size in metres (about 8 px)
     this.icons = {
       playerBack: icon(arrowShape(s * 1.35), 0x1a1a1a, 20), player: icon(arrowShape(s), 0xffd91a, 21),
-      dogBack: icon(new THREE.CircleGeometry(s * 0.75, 16), 0x1a1a1a, 20), dog: icon(new THREE.CircleGeometry(s * 0.6, 16), 0xf28c26, 21),
       ballBack: icon(new THREE.CircleGeometry(s * 0.55, 12), 0x1a1a1a, 20), ball: icon(new THREE.CircleGeometry(s * 0.4, 12), 0xe61a10, 21),
       target: icon(new THREE.RingGeometry(s * 0.45, s * 0.6, 20), 0x33ff66, 19),
     };
@@ -47,6 +54,8 @@ export class Minimap {
     this.wedge.layers.set(ICON_LAYER);
     this.wedge.frustumCulled = false;
     for (const m of [...Object.values(this.icons), this.wedge]) scene.add(m);
+    this.dotGeo = { back: new THREE.CircleGeometry(s, 20), fill: new THREE.CircleGeometry(s * 0.78, 20) };   // about 17 px wide
+    this.dots = new Map();            // animal -> [rim, fill] meshes, made on the first update
   }
 
   rect() {   // window CSS pixels, origin top-left
@@ -67,14 +76,22 @@ export class Minimap {
     if (heading !== null) m.rotation.set(-Math.PI / 2, 0, heading + Math.PI);   // shape +Y -> model +Z
   }
 
-  update({ player, dog, ball, walkTarget, mainCamera, camYaw }) {
+  update({ player, animals, ball, dog, walkTarget, mainCamera, camYaw }) {
     this.center.set(player.pos.x, 0, player.pos.z);
     this.camera.position.set(this.center.x, 80, this.center.z);
     this.camera.lookAt(this.center);
     const I = this.icons;
     this.place(I.playerBack, player.pos, player.obj.rotation.y);
     this.place(I.player, player.pos, player.obj.rotation.y);
-    this.place(I.dogBack, dog.pos); this.place(I.dog, dog.pos);
+    for (const a of animals) {
+      let d = this.dots.get(a);
+      if (!d) {
+        d = [icon(this.dotGeo.back, 0x1a1a1a, 16), icon(this.dotGeo.fill, ANIMAL_COLORS[a.species] ?? 0xffffff, 17)];
+        this.dots.set(a, d);
+        this.scene.add(...d);
+      }
+      for (const m of d) { m.visible = a.obj.visible; this.place(m, a.obj.position); }   // hidden panda: no dot
+    }
     const showBall = !ball.held || dog.state === 'RETURN';
     I.ball.visible = I.ballBack.visible = showBall;
     this.place(I.ballBack, ball.pos); this.place(I.ball, ball.pos);

@@ -57,9 +57,12 @@ export class Animator {
 }
 
 export class Player {
-  static WALK = 2.2; static SPRINT = 5.0; static TURN = 10.0;
+  static WALK = 3.2; static SPRINT = 7.0; static TURN = 10.0;
+  static CLIP_SPEED = { walk: 2.2, sprint: 5.0 };   // m/s the walk / sprint clips look right at
   static RADIUS = 0.35;                 // m, for collision
   static THROW_SPEED = [5.5, 3.5];      // m/s forward, up
+  static JUMP_SPEED = 5.0;              // m/s up when Space is pressed (peak about 0.9 m, 0.7 s in the air)
+  static GRAVITY = 14.0;                // m/s^2, a bit more than 9.8 so the jump feels snappy
 
   constructor(obj, anim, colliders = []) {
     this.obj = obj;
@@ -71,8 +74,22 @@ export class Player {
     this.onThrow = [];       // observers: f(player)
     this.onStep = [];        // observers: f(player), once per footstep
     this.stride = 0;
+    this.vy = 0;             // vertical speed, m/s (jumping)
+    this.onJump = [];        // observers: f(player)
+    this.onLand = [];        // observers: f(player)
   }
   get pos() { return this.obj.position; }
+  get grounded() { return this.obj.position.y <= 0 && this.vy <= 0; }
+
+  // Space: jump straight up (moving keeps working in the air)
+  jump() {
+    if (!this.grounded) return false;
+    this.vy = Player.JUMP_SPEED;
+    this.emote = 0;
+    this.anim.play('jump', { fade: 0.05, loop: false, restart: true });
+    for (const f of this.onJump) f(this);
+    return true;
+  }
 
   oneShot(clip, repeat = 1) {
     if (!this.anim.has(clip)) return;
@@ -94,19 +111,32 @@ export class Player {
     for (const f of this.onThrow) f(this);
   }
 
-  update(dt, move, sprint) {
-    let speed = 0;
+  // face: optional ground vector to keep facing while moving (camera forward for WASD)
+  update(dt, move, sprint, face = null) {
+    let speed = 0, backward = false;
+    // vertical: semi-implicit Euler like the ball, the ground is y = 0
+    if (this.vy !== 0 || this.obj.position.y > 0) {
+      this.vy -= Player.GRAVITY * dt;
+      this.obj.position.y += this.vy * dt;
+      if (this.obj.position.y <= 0) {
+        this.obj.position.y = 0;
+        this.vy = 0;
+        for (const f of this.onLand) f(this);
+      }
+    }
+    const air = this.obj.position.y > 0;
     if (move.lengthSq() > 1e-12) {
       speed = sprint ? Player.SPRINT : Player.WALK;
       const bx = this.obj.position.x, bz = this.obj.position.z;
       this.obj.position.addScaledVector(move, speed * dt);
       pushOut(this.obj.position, Player.RADIUS, this.colliders);
       this.stride += Math.hypot(this.obj.position.x - bx, this.obj.position.z - bz);
-      if (this.stride > (sprint ? 1.25 : 0.75)) {          // metres between footsteps
+      if (!air && this.stride > (sprint ? 1.25 : 0.75)) {  // metres between footsteps (none in the air)
         this.stride = 0;
         for (const f of this.onStep) f(this);
       }
-      this.obj.rotation.y = turnToward(this.obj.rotation.y, headingOf(move), Player.TURN, dt);
+      this.obj.rotation.y = turnToward(this.obj.rotation.y, headingOf(face ?? move), Player.TURN, dt);
+      backward = face !== null && move.dot(face) < -0.1;   // walking backward: play the legs in reverse
       this.lookAt = null;
     } else if (this.lookAt) {
       const d = this.lookAt.clone().sub(this.obj.position);
@@ -116,7 +146,15 @@ export class Player {
       this.emote -= dt;
       if (speed > 0) this.emote = 0;
     }
-    if (this.emote <= 0) this.anim.play(speed === 0 ? 'idle' : sprint ? 'sprint' : 'walk');
+    if (air) {
+      if (this.vy < 0) this.anim.play('fall', { fade: 0.15 });
+      if (this.anim.current) this.anim.current.timeScale = 1;
+    } else if (this.emote <= 0) {
+      const clip = speed === 0 ? 'idle' : sprint ? 'sprint' : 'walk';
+      this.anim.play(clip);
+      // play the legs faster when moving faster than the clip was made for (no foot sliding)
+      if (this.anim.current) this.anim.current.timeScale = speed === 0 ? 1 : (backward ? -1 : 1) * speed / Player.CLIP_SPEED[clip];
+    }
     this.anim.update(dt);
   }
 }

@@ -18,6 +18,7 @@ export const PHOTO = {
   SIZE_BIG: 0.5,         // 25% ~ 50%: 1 → 0.85 로 조금씩, 50% 넘으면 크게 감소
   SIZE_FULL: 0.3,        // 화면을 꽉 채우면(100%) 0.3
   COMP_MIN: 0.3,         // 구도 최저점
+  COMP_TOL: 0.3,       // 구도 허용 거리 = 화면 안 R 높이의 절반 × 이 값 (동물이 클수록 넓어짐)
   SAMPLES: 5,            // 가림 판정 샘플 점 수 (중심, 위, 아래, 왼쪽, 오른쪽)
   EPS: 1e-9,
   GRID: true,            // 가림 판정에 균일 격자 사용 (false면 상자 전부 검사, 성능 비교용)
@@ -89,16 +90,19 @@ function coefficients(R) {
   else if (area <= PHOTO.SIZE_BIG) size = lerp(1, 0.85, (area - PHOTO.SIZE_HI) / (PHOTO.SIZE_BIG - PHOTO.SIZE_HI));
   else size = lerp(0.85, PHOTO.SIZE_FULL, (area - PHOTO.SIZE_BIG) / (1 - PHOTO.SIZE_BIG));
 
-  // 구도: 화면 안에 보이는 부분의 중심과 가장 가까운 3분할 교차점 사이 거리 d.
-  // d = 0 이면 1점, 화면 한가운데(d = √2/3)면 0.5점이 되도록 선형으로 줄입니다.
+  // 구도: 화면 안에 보이는 부분의 중심과 가까운 '아래쪽' 3분할 교차점 (±1/3, −1/3) 사이 거리 d.
+  // 동물이 크면 중심을 교차점에 딱 맞추기 어려우니, 허용 거리 tol 만큼은 빼고 셉니다.
+  // tol = 화면 안 R 높이의 절반 × COMP_TOL.  d' = max(0, d − tol)
+  // d' = 0 이면 1점, d' = √2/3 (작은 동물이 화면 한가운데)면 0.5점이 되도록 선형으로 줄입니다.
   const cx = (Math.max(-1, R.left) + Math.min(1, R.right)) / 2;
   const cy = (Math.max(-1, R.bottom) + Math.min(1, R.top)) / 2;
   let d = Infinity, thirds = null;
-  for (const px of [-1 / 3, 1 / 3]) for (const py of [-1 / 3, 1 / 3]) {
+  for (const px of [-1 / 3, 1 / 3]) for (const py of [-1 / 3]) {
     const di = Math.hypot(cx - px, cy - py);
     if (di < d) { d = di; thirds = [px, py]; }
   }
-  const comp = clamp(1 - 0.5 * d / (Math.SQRT2 / 3), PHOTO.COMP_MIN, 1);
+  const tol = (ih / 2) * PHOTO.COMP_TOL;
+  const comp = clamp(1 - 0.5 * Math.max(0, d - tol) / (Math.SQRT2 / 3), PHOTO.COMP_MIN, 1);
 
   return { cut, size, comp, area, center: [cx, cy], thirds };
 }
@@ -307,7 +311,7 @@ export function scorePhoto(camera, animals, colliders) {
       name: a.name ?? a.species,
       species: a.species,
       mult,
-      coeffs: { cut: k.cut, size: k.size, comp: k.comp, occ: k.occ },
+      coeffs: { cut: k.cut, size: k.size, comp: k.comp, occ: k.occ, area: k.area },   // area: 화면 차지 비율 (judge.js 크기 구간)
       rect: R,
       center: k.center,
       thirds: k.thirds,

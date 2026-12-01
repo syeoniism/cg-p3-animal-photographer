@@ -4,6 +4,7 @@
 //   the 5 occlusion samples (circle = visible, cross = blocked),
 // and a panel with the formula filled in. Shapes and words carry the meaning, not only color.
 // The overlay is a separate canvas, so photos (WebGL canvas) never include it.
+import { JUDGE } from './judge.js';
 
 export class Principle {
   static MAIN = '#ffd35c';
@@ -41,10 +42,10 @@ export class Principle {
     this.drawn = true;
     const g = this.ctx;
     g.lineJoin = 'round';
-    g.font = '600 14px system-ui, sans-serif';
+    g.font = "15px 'Simsimche', system-ui, sans-serif";
 
-    // rule-of-thirds points
-    for (const x of [-1 / 3, 1 / 3]) for (const y of [-1 / 3, 1 / 3]) {
+    // rule-of-thirds points (only the lower two count for C구도)
+    for (const x of [-1 / 3, 1 / 3]) for (const y of [-1 / 3]) {
       const [u, v] = this.px([x, y]);
       g.strokeStyle = Principle.OTHER; g.lineWidth = 1.5;
       g.beginPath(); g.arc(u, v, 5, 0, 2 * Math.PI); g.stroke();
@@ -108,14 +109,17 @@ export class Principle {
       `<b>어떤 원리일까?</b> 주인공 ★ ${r.name} (화면 안 동물 ${all.length}마리)`,
       '① 투영: 상자 꼭짓점 8개 × 투영·뷰 행렬 → ÷w → NDC → 네모 R',
       `② 잘림 = 화면 안 넓이 ÷ R 넓이 = <b>${f(k.cut)}</b>`,
-      `③ 크기 = 화면의 ${pct}% (8~25%면 1) → <b>${f(k.size)}</b>`,
-      `④ 구도 = R 중심 ● ↔ 가까운 교차점 ◎ 거리 → <b>${f(k.comp)}</b>`,
+      `③ 크기 = 화면의 <b>${pct}%</b> (20~50%면 ✓, 10~70%면 △)`,
+      `④ 구도 = R 중심 ● ↔ 아래 교차점 ◎ 거리 → <b>${f(k.comp)}</b>`,
       `⑤ 가림 = ray 5개 중 ○ ${seen}개 안 가려짐, ✕ ${5 - seen}개 가려짐 → <b>${f(k.occ)}</b>`,
       ...(r.occStats ? [r.occStats.grid
         ? `　격자 8 m: ray ${r.occStats.rays}개가 칸 ${r.occStats.cells}개만 지나며 상자 <b>${r.occStats.tests}번</b> 검사 (전부 검사면 최대 ${r.occStats.rays * r.occStats.boxes}번)`
         : `　전부 검사: ray ${r.occStats.rays}개 × 상자 ${r.occStats.boxes}개 → <b>${r.occStats.tests}번</b> 검사`] : []),
-      `점수 = 100 × ${f(k.cut)} × ${f(k.size)} × ${f(k.comp)} × ${f(k.occ)} = <b>${r.base}</b>` +
-        (r.mult !== 1 ? ` × 희귀도 ${r.mult} = <b>${r.score}</b>` : ''),
+      ...(r.face !== undefined ? [`⑥ 눈맞춤 = 동물이 보는 방향과 카메라 쪽 사이 각 (${JUDGE.FACE_FULL}° 안이면 1, 옆·뒤면 0) → <b>${f(r.face)}</b>`] : []),
+      r.checks
+        ? `점수 = ${r.checks.map((c) => `${c.mark}${c.label} ${c.pts}`).join(' + ')} = <b>${r.score}</b> / 100` +
+          (r.coeffs.occ === 0 ? ' (완전히 가려져서 0점)' : '')
+        : `점수 = <b>${r.score}</b>`,
     ].join('<br>');
   }
 }

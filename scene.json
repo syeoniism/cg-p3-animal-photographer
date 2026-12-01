@@ -10,20 +10,20 @@
  },
  "ground": {
   "size": 160,
-  "color": "#7cb85a"
+  "color": "#6f9e48"
  },
  "sun": {
   "direction": [
-   -0.45,
-   -1.0,
-   -0.35
+   0.82,
+   -0.42,
+   0.38
   ],
   "color": [
    1.0,
-   0.95,
-   0.85
+   0.74,
+   0.5
   ],
-  "intensity": 2.0
+  "intensity": 2.6
  },
  "camera": {
   "yaw": 0
@@ -163,8 +163,9 @@
    "wanderRadius": 1.5,
    "approach": false,
    "fetch": false,
-   "scale": 1.1,
-   "restClip": "eat"
+   "scale": 1.45,
+   "restClip": "eat",
+   "girth": 1.2
   },
   "fox": {
    "name": "여우",
@@ -213,8 +214,9 @@
    "wanderRadius": 3,
    "approach": false,
    "fetch": false,
-   "scale": 1.2,
-   "restClip": "eat"
+   "scale": 1.6,
+   "restClip": "eat",
+   "girth": 1.2
   }
  },
  "animals": [
@@ -303,23 +305,23 @@
    "home": [
     -24,
     0,
-    -18
+    -25
    ]
   },
   {
    "species": "pig",
    "home": [
-    -40,
+    -44,
     0,
-    18
+    16
    ]
   },
   {
    "species": "fox",
    "home": [
-    44,
+    48,
     0,
-    -18
+    -20
    ]
   },
   {
@@ -333,7 +335,7 @@
   {
    "species": "panda",
    "home": [
-    40,
+    46,
     0,
     18
    ]
@@ -343,33 +345,6 @@
   {
    "model": "city-kit-roads/road-straight.glb",
    "pos": [
-    -56.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -48.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -40.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
     -32.0,
     -0.08,
     -16
@@ -445,60 +420,6 @@
     32.0,
     -0.08,
     -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    40.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    48.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    56.0,
-    -0.08,
-    -16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -56.0,
-    -0.08,
-    16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -48.0,
-    -0.08,
-    16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -40.0,
-    -0.08,
-    16
    ],
    "rotY": 0
   },
@@ -586,69 +507,6 @@
   {
    "model": "city-kit-roads/road-straight.glb",
    "pos": [
-    40.0,
-    -0.08,
-    16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    48.0,
-    -0.08,
-    16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    56.0,
-    -0.08,
-    16
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    -48.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    -40.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    -32.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    -24.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
     -24,
     -0.08,
     -8.0
@@ -676,78 +534,6 @@
   {
    "model": "city-kit-roads/road-straight.glb",
    "pos": [
-    -24,
-    -0.08,
-    24.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    32.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    40.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    -24,
-    -0.08,
-    48.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    -48.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    -40.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    -32.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    -24.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
     24,
     -0.08,
     -8.0
@@ -769,42 +555,6 @@
     24,
     -0.08,
     8.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    24.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    32.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    40.0
-   ],
-   "rotY": 90
-  },
-  {
-   "model": "city-kit-roads/road-straight.glb",
-   "pos": [
-    24,
-    -0.08,
-    48.0
    ],
    "rotY": 90
   },
@@ -1087,16 +837,6 @@
    "scale": 1.01
   },
   {
-   "model": "nature-kit/tree_fat.glb",
-   "pos": [
-    14.03,
-    0.0,
-    6.23
-   ],
-   "rotY": 71.7,
-   "scale": 1.02
-  },
-  {
    "model": "nature-kit/tree_oak.glb",
    "pos": [
     -11.32,
@@ -1291,15 +1031,6 @@
    "rotY": 30
   },
   {
-   "model": "nature-kit/stump_round.glb",
-   "pos": [
-    13,
-    0.0,
-    8
-   ],
-   "rotY": 0
-  },
-  {
    "model": "city-kit-roads/light-square.glb",
    "pos": [
     -16,
@@ -1406,69 +1137,6 @@
     8
    ],
    "rotY": -90
-  },
-  {
-   "model": "city-kit-roads/traffic-light.glb",
-   "pos": [
-    -20.7,
-    0.0,
-    -12.7
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/traffic-light.glb",
-   "pos": [
-    -20.7,
-    0.0,
-    12.7
-   ],
-   "rotY": 180
-  },
-  {
-   "model": "city-kit-roads/traffic-light.glb",
-   "pos": [
-    20.7,
-    0.0,
-    -12.7
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-roads/traffic-light.glb",
-   "pos": [
-    20.7,
-    0.0,
-    12.7
-   ],
-   "rotY": 180
-  },
-  {
-   "model": "city-kit-suburban/building-type-a.glb",
-   "pos": [
-    -48,
-    0.0,
-    -27
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/driveway-long.glb",
-   "pos": [
-    -44.8,
-    0.0,
-    -21.4
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/tree-small.glb",
-   "pos": [
-    -52.6,
-    0.0,
-    -23.5
-   ],
-   "rotY": 0
   },
   {
    "model": "city-kit-suburban/building-type-h.glb",
@@ -1505,15 +1173,6 @@
     23.5
    ],
    "rotY": 0
-  },
-  {
-   "model": "car-kit/sedan.glb",
-   "pos": [
-    -44.8,
-    0.0,
-    -22.6
-   ],
-   "rotY": 180
   },
   {
    "model": "city-kit-suburban/building-type-b.glb",
@@ -1575,15 +1234,6 @@
     -31.4,
     0.0,
     23.5
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "car-kit/suv.glb",
-   "pos": [
-    -39.2,
-    0.0,
-    22.6
    ],
    "rotY": 0
   },
@@ -1651,15 +1301,6 @@
    "rotY": 0
   },
   {
-   "model": "car-kit/hatchback-sports.glb",
-   "pos": [
-    -8.8,
-    0.0,
-    -22.6
-   ],
-   "rotY": 180
-  },
-  {
    "model": "city-kit-suburban/building-type-d.glb",
    "pos": [
     0,
@@ -1719,15 +1360,6 @@
     4.6,
     0.0,
     23.5
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "car-kit/van.glb",
-   "pos": [
-    -3.2,
-    0.0,
-    22.6
    ],
    "rotY": 0
   },
@@ -1795,15 +1427,6 @@
    "rotY": 0
   },
   {
-   "model": "car-kit/taxi.glb",
-   "pos": [
-    15.2,
-    0.0,
-    -22.6
-   ],
-   "rotY": 180
-  },
-  {
    "model": "city-kit-suburban/building-type-f.glb",
    "pos": [
     36,
@@ -1865,87 +1488,6 @@
     23.5
    ],
    "rotY": 0
-  },
-  {
-   "model": "car-kit/suv-luxury.glb",
-   "pos": [
-    32.8,
-    0.0,
-    22.6
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/building-type-g.glb",
-   "pos": [
-    48,
-    0.0,
-    -27
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/driveway-long.glb",
-   "pos": [
-    51.2,
-    0.0,
-    -21.4
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/tree-small.glb",
-   "pos": [
-    43.4,
-    0.0,
-    -23.5
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "city-kit-suburban/building-type-n.glb",
-   "pos": [
-    48,
-    0.0,
-    27
-   ],
-   "rotY": 180
-  },
-  {
-   "model": "city-kit-suburban/driveway-long.glb",
-   "pos": [
-    44.8,
-    0.0,
-    21.4
-   ],
-   "rotY": 180
-  },
-  {
-   "model": "city-kit-suburban/planter.glb",
-   "pos": [
-    50.6,
-    0.0,
-    21.4
-   ],
-   "rotY": 180
-  },
-  {
-   "model": "city-kit-suburban/tree-large.glb",
-   "pos": [
-    52.6,
-    0.0,
-    23.5
-   ],
-   "rotY": 0
-  },
-  {
-   "model": "car-kit/sedan-sports.glb",
-   "pos": [
-    51.2,
-    0.0,
-    -22.6
-   ],
-   "rotY": 180
   },
   {
    "model": "city-kit-suburban/tree-large.glb",
@@ -2294,49 +1836,2903 @@
    "scale": 0.6
   },
   {
-   "model": "car-kit/police.glb",
+   "model": "nature-kit/tree_pineTallA.glb",
    "pos": [
-    -10,
+    -63.1,
     0.0,
-    -14.2
+    -46.68
    ],
-   "rotY": 90
+   "rotY": 349.7,
+   "scale": 1.34
   },
   {
-   "model": "car-kit/delivery.glb",
+   "model": "nature-kit/tree_pineTallA.glb",
    "pos": [
-    31,
+    -57.52,
     0.0,
-    -14.2
+    -46.61
    ],
-   "rotY": -90
+   "rotY": 191.9,
+   "scale": 1.21
   },
   {
-   "model": "car-kit/sedan.glb",
+   "model": "nature-kit/tree_cone_dark.glb",
    "pos": [
-    -26.0,
+    -53.7,
     0.0,
-    -32
+    -46.54
+   ],
+   "rotY": 55.2,
+   "scale": 1.23
+  },
+  {
+   "model": "nature-kit/tree_pineTallA.glb",
+   "pos": [
+    -46.62,
+    0.0,
+    -45.04
+   ],
+   "rotY": 206.5,
+   "scale": 1.4
+  },
+  {
+   "model": "nature-kit/tree_pineRoundC.glb",
+   "pos": [
+    -64.67,
+    0.0,
+    -41.13
+   ],
+   "rotY": 279.7,
+   "scale": 1.56
+  },
+  {
+   "model": "nature-kit/tree_cone_dark.glb",
+   "pos": [
+    -59.27,
+    0.0,
+    -41.66
+   ],
+   "rotY": 357.2,
+   "scale": 1.49
+  },
+  {
+   "model": "nature-kit/tree_pineTallA.glb",
+   "pos": [
+    -53.11,
+    0.0,
+    -40.39
+   ],
+   "rotY": 168.0,
+   "scale": 1.16
+  },
+  {
+   "model": "nature-kit/tree_pineTallD.glb",
+   "pos": [
+    -46.45,
+    0.0,
+    -40.01
+   ],
+   "rotY": 263.0,
+   "scale": 1.4
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -65.34,
+    0.0,
+    -36.35
+   ],
+   "rotY": 279.4,
+   "scale": 1.45
+  },
+  {
+   "model": "nature-kit/tree_pineTallA.glb",
+   "pos": [
+    -58.56,
+    0.0,
+    -34.85
+   ],
+   "rotY": 103.2,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -52.02,
+    0.0,
+    -34.07
+   ],
+   "rotY": 124.2,
+   "scale": 1.25
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -46.96,
+    0.0,
+    -34.41
+   ],
+   "rotY": 68.4,
+   "scale": 1.15
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -63.7,
+    0.0,
+    -28.89
+   ],
+   "rotY": 11.7,
+   "scale": 1.51
+  },
+  {
+   "model": "nature-kit/tree_pineTallD.glb",
+   "pos": [
+    -58.32,
+    0.0,
+    -29.19
+   ],
+   "rotY": 359.7,
+   "scale": 1.44
+  },
+  {
+   "model": "nature-kit/tree_pineTallB.glb",
+   "pos": [
+    -52.83,
+    0.0,
+    -29.12
+   ],
+   "rotY": 306.6,
+   "scale": 1.45
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -48.32,
+    0.0,
+    -29.51
+   ],
+   "rotY": 294.2,
+   "scale": 1.21
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -63.09,
+    0.0,
+    -25.04
+   ],
+   "rotY": 181.4,
+   "scale": 1.29
+  },
+  {
+   "model": "nature-kit/tree_pineTallB.glb",
+   "pos": [
+    -59.22,
+    0.0,
+    -24.57
+   ],
+   "rotY": 243.5,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/tree_pineTallA.glb",
+   "pos": [
+    -64.55,
+    0.0,
+    -20.3
+   ],
+   "rotY": 158.4,
+   "scale": 1.13
+  },
+  {
+   "model": "nature-kit/tree_pineRoundC.glb",
+   "pos": [
+    -57.67,
+    0.0,
+    -20.4
+   ],
+   "rotY": 344.1,
+   "scale": 1.19
+  },
+  {
+   "model": "nature-kit/tree_pineRoundC.glb",
+   "pos": [
+    -62.84,
+    0.0,
+    -12.76
+   ],
+   "rotY": 31.2,
+   "scale": 1.38
+  },
+  {
+   "model": "nature-kit/tree_pineTallD.glb",
+   "pos": [
+    -57.77,
+    0.0,
+    -12.59
+   ],
+   "rotY": 72.2,
+   "scale": 1.57
+  },
+  {
+   "model": "nature-kit/tree_pineRoundE.glb",
+   "pos": [
+    -62.91,
+    0.0,
+    -8.69
+   ],
+   "rotY": 108.8,
+   "scale": 1.14
+  },
+  {
+   "model": "nature-kit/tree_pineRoundC.glb",
+   "pos": [
+    -57.29,
+    0.0,
+    -8.44
+   ],
+   "rotY": 235.8,
+   "scale": 1.42
+  },
+  {
+   "model": "nature-kit/tree_pineTallA.glb",
+   "pos": [
+    -53.76,
+    0.0,
+    -8.27
+   ],
+   "rotY": 184.4,
+   "scale": 1.42
+  },
+  {
+   "model": "nature-kit/tree_pineRoundC.glb",
+   "pos": [
+    -49.14,
+    0.0,
+    -8.41
+   ],
+   "rotY": 279.2,
+   "scale": 1.28
+  },
+  {
+   "model": "nature-kit/mushroom_redGroup.glb",
+   "pos": [
+    -46,
+    0.0,
+    -14
    ],
    "rotY": 0
   },
   {
-   "model": "car-kit/taxi.glb",
+   "model": "nature-kit/mushroom_tanGroup.glb",
    "pos": [
-    26.0,
+    -53,
     0.0,
-    6
+    -22
+   ],
+   "rotY": 40
+  },
+  {
+   "model": "nature-kit/mushroom_redTall.glb",
+   "pos": [
+    -47.5,
+    0.0,
+    -22.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/stump_old.glb",
+   "pos": [
+    -54,
+    0.0,
+    -14
+   ],
+   "rotY": 20
+  },
+  {
+   "model": "nature-kit/log.glb",
+   "pos": [
+    -45.5,
+    0.0,
+    -19
+   ],
+   "rotY": 70
+  },
+  {
+   "model": "nature-kit/rock_tallA.glb",
+   "pos": [
+    -55.5,
+    0.0,
+    -19
+   ],
+   "rotY": 15
+  },
+  {
+   "model": "nature-kit/flower_purpleA.glb",
+   "pos": [
+    -48,
+    0.0,
+    -13.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_purpleB.glb",
+   "pos": [
+    -51,
+    0.0,
+    -12.8
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    -52.5,
+    0.0,
+    -23.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/grass_large.glb",
+   "pos": [
+    -49,
+    0.0,
+    -23
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/grass_large.glb",
+   "pos": [
+    -45.8,
+    0.0,
+    -16
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/plant_bushDetailed.glb",
+   "pos": [
+    -55,
+    0.0,
+    -16.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    43.79,
+    0.0,
+    -44.94
+   ],
+   "rotY": 137.9,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/tree_detailed_fall.glb",
+   "pos": [
+    49.13,
+    0.0,
+    -47.26
+   ],
+   "rotY": 91.7,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/tree_default_fall.glb",
+   "pos": [
+    54.16,
+    0.0,
+    -47.12
+   ],
+   "rotY": 262.6,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/tree_fat_fall.glb",
+   "pos": [
+    59.05,
+    0.0,
+    -47.12
+   ],
+   "rotY": 49.2,
+   "scale": 1.33
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    43.47,
+    0.0,
+    -39.09
+   ],
+   "rotY": 337.3,
+   "scale": 1.36
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    49.53,
+    0.0,
+    -40.71
+   ],
+   "rotY": 17.7,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/tree_detailed_fall.glb",
+   "pos": [
+    53.88,
+    0.0,
+    -41.01
+   ],
+   "rotY": 95.1,
+   "scale": 1.22
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    59.83,
+    0.0,
+    -39.45
+   ],
+   "rotY": 66.3,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/tree_default_fall.glb",
+   "pos": [
+    43.02,
+    0.0,
+    -33.93
+   ],
+   "rotY": 122.2,
+   "scale": 1.21
+  },
+  {
+   "model": "nature-kit/tree_fat_fall.glb",
+   "pos": [
+    49.31,
+    0.0,
+    -35.91
+   ],
+   "rotY": 248.8,
+   "scale": 1.27
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    55.43,
+    0.0,
+    -35.93
+   ],
+   "rotY": 117.5,
+   "scale": 1.33
+  },
+  {
+   "model": "nature-kit/tree_detailed_fall.glb",
+   "pos": [
+    58.46,
+    0.0,
+    -34.47
+   ],
+   "rotY": 313.9,
+   "scale": 1.38
+  },
+  {
+   "model": "nature-kit/tree_default_fall.glb",
+   "pos": [
+    43.05,
+    0.0,
+    -28.28
+   ],
+   "rotY": 20.7,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    47.82,
+    0.0,
+    -27.99
+   ],
+   "rotY": 192.9,
+   "scale": 1.14
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    53.68,
+    0.0,
+    -28.84
+   ],
+   "rotY": 250.0,
+   "scale": 1.39
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    59.23,
+    0.0,
+    -28.79
+   ],
+   "rotY": 178.5,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/tree_detailed_fall.glb",
+   "pos": [
+    42.01,
+    0.0,
+    -24.91
+   ],
+   "rotY": 91.0,
+   "scale": 1.11
+  },
+  {
+   "model": "nature-kit/tree_fat_fall.glb",
+   "pos": [
+    60.07,
+    0.0,
+    -22.37
+   ],
+   "rotY": 142.2,
+   "scale": 1.35
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    58.44,
+    0.0,
+    -17.72
+   ],
+   "rotY": 304.6,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    41.85,
+    0.0,
+    -13.0
+   ],
+   "rotY": 25.3,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/tree_fat_fall.glb",
+   "pos": [
+    47.38,
+    0.0,
+    -11.25
+   ],
+   "rotY": 162.8,
+   "scale": 1.34
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    54.5,
+    0.0,
+    -12.88
+   ],
+   "rotY": 214.3,
+   "scale": 1.15
+  },
+  {
+   "model": "nature-kit/tree_fat_fall.glb",
+   "pos": [
+    60.91,
+    0.0,
+    -12.37
+   ],
+   "rotY": 207.2,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/tree_detailed_fall.glb",
+   "pos": [
+    42.37,
+    0.0,
+    -7.87
+   ],
+   "rotY": 155.7,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    48.39,
+    0.0,
+    -7.25
+   ],
+   "rotY": 353.0,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/tree_cone_fall.glb",
+   "pos": [
+    54.71,
+    0.0,
+    -7.0
+   ],
+   "rotY": 215.7,
+   "scale": 1.22
+  },
+  {
+   "model": "nature-kit/tree_oak_fall.glb",
+   "pos": [
+    60.99,
+    0.0,
+    -6.86
+   ],
+   "rotY": 275.6,
+   "scale": 1.46
+  },
+  {
+   "model": "nature-kit/tent_detailedOpen.glb",
+   "pos": [
+    53,
+    0.0,
+    -24
+   ],
+   "rotY": 200
+  },
+  {
+   "model": "nature-kit/campfire_stones.glb",
+   "pos": [
+    51.5,
+    0.0,
+    -21
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/log_stack.glb",
+   "pos": [
+    54.5,
+    0.0,
+    -19.5
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/rock_largeB.glb",
+   "pos": [
+    43.5,
+    0.0,
+    -15.5
+   ],
+   "rotY": 30
+  },
+  {
+   "model": "nature-kit/rock_largeD.glb",
+   "pos": [
+    45,
+    0.0,
+    -25
+   ],
+   "rotY": 120
+  },
+  {
+   "model": "nature-kit/stump_round.glb",
+   "pos": [
+    49.5,
+    0.0,
+    -14.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/mushroom_tanGroup.glb",
+   "pos": [
+    44.5,
+    0.0,
+    -21.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/grass_leafsLarge.glb",
+   "pos": [
+    46.5,
+    0.0,
+    -14
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    45.41,
+    0.0,
+    31.91
+   ],
+   "rotY": 276.2,
+   "scale": 1.7
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    45.96,
+    0.0,
+    33.05
+   ],
+   "rotY": 229.6,
+   "scale": 1.71
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    44.99,
+    0.0,
+    31.8
+   ],
+   "rotY": 96.2,
+   "scale": 1.72
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    43.89,
+    0.0,
+    28.36
+   ],
+   "rotY": 97.2,
+   "scale": 1.86
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    42.6,
+    0.0,
+    28.23
+   ],
+   "rotY": 32.9,
+   "scale": 1.63
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    43.91,
+    0.0,
+    27.73
+   ],
+   "rotY": 208.5,
+   "scale": 1.74
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    43.84,
+    0.0,
+    27.76
+   ],
+   "rotY": 256.8,
+   "scale": 1.64
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    43.59,
+    0.0,
+    24.46
+   ],
+   "rotY": 163.4,
+   "scale": 1.88
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    43.76,
+    0.0,
+    23.58
+   ],
+   "rotY": 223.3,
+   "scale": 1.76
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    53.11,
+    0.0,
+    16.68
+   ],
+   "rotY": 334.4,
+   "scale": 1.67
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    52.72,
+    0.0,
+    17.26
+   ],
+   "rotY": 46.1,
+   "scale": 1.64
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    53.09,
+    0.0,
+    17.56
+   ],
+   "rotY": 272.7,
+   "scale": 1.86
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    52.99,
+    0.0,
+    17.64
+   ],
+   "rotY": 255.2,
+   "scale": 1.63
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    53.64,
+    0.0,
+    27.05
+   ],
+   "rotY": 208.4,
+   "scale": 1.49
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    55.22,
+    0.0,
+    25.68
+   ],
+   "rotY": 156.0,
+   "scale": 1.51
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    54.26,
+    0.0,
+    27.07
+   ],
+   "rotY": 77.7,
+   "scale": 1.76
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    41.94,
+    0.0,
+    28.17
+   ],
+   "rotY": 31.8,
+   "scale": 1.72
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    41.81,
+    0.0,
+    27.25
+   ],
+   "rotY": 158.4,
+   "scale": 1.72
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    40.36,
+    0.0,
+    27.76
+   ],
+   "rotY": 286.3,
+   "scale": 1.82
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    52.89,
+    0.0,
+    16.87
+   ],
+   "rotY": 91.3,
+   "scale": 1.51
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    52.48,
+    0.0,
+    16.62
+   ],
+   "rotY": 328.0,
+   "scale": 1.86
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    53.87,
+    0.0,
+    9.87
+   ],
+   "rotY": 79.5,
+   "scale": 1.52
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    53.96,
+    0.0,
+    9.14
+   ],
+   "rotY": 337.9,
+   "scale": 1.49
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    52.76,
+    0.0,
+    8.46
+   ],
+   "rotY": 168.8,
+   "scale": 1.44
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    56.69,
+    0.0,
+    26.94
+   ],
+   "rotY": 159.9,
+   "scale": 1.56
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    56.96,
+    0.0,
+    27.56
+   ],
+   "rotY": 59.5,
+   "scale": 1.44
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    55.06,
+    0.0,
+    17.21
+   ],
+   "rotY": 139.0,
+   "scale": 1.76
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    54.48,
+    0.0,
+    18.22
+   ],
+   "rotY": 266.0,
+   "scale": 1.58
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    56.23,
+    0.0,
+    23.61
+   ],
+   "rotY": 252.9,
+   "scale": 1.44
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    56.63,
+    0.0,
+    23.83
+   ],
+   "rotY": 83.6,
+   "scale": 1.75
+  },
+  {
+   "model": "nature-kit/crops_bambooStageB.glb",
+   "pos": [
+    51.44,
+    0.0,
+    10.16
+   ],
+   "rotY": 37.2,
+   "scale": 1.4
+  },
+  {
+   "model": "nature-kit/crops_bambooStageA.glb",
+   "pos": [
+    52.2,
+    0.0,
+    11.91
+   ],
+   "rotY": 73.3,
+   "scale": 1.78
+  },
+  {
+   "model": "nature-kit/stone_tallB.glb",
+   "pos": [
+    50.5,
+    0.0,
+    15
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/stone_tallE.glb",
+   "pos": [
+    42.5,
+    0.0,
+    22.5
+   ],
+   "rotY": 60
+  },
+  {
+   "model": "nature-kit/stone_largeC.glb",
+   "pos": [
+    49,
+    0.0,
+    22.5
+   ],
+   "rotY": 10
+  },
+  {
+   "model": "nature-kit/grass_large.glb",
+   "pos": [
+    44,
+    0.0,
+    14.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/grass_large.glb",
+   "pos": [
+    48,
+    0.0,
+    20.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/lily_large.glb",
+   "pos": [
+    47.5,
+    0.0,
+    15.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/tree_pineRoundD.glb",
+   "pos": [
+    42.7,
+    0.0,
+    33.84
+   ],
+   "rotY": 80.3,
+   "scale": 1.28
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    49.46,
+    0.0,
+    32.74
+   ],
+   "rotY": 157.2,
+   "scale": 1.02
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    56.82,
+    0.0,
+    32.42
+   ],
+   "rotY": 23.8,
+   "scale": 1.27
+  },
+  {
+   "model": "nature-kit/tree_palmDetailedTall.glb",
+   "pos": [
+    61.19,
+    0.0,
+    33.46
+   ],
+   "rotY": 257.9,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/tree_pineRoundD.glb",
+   "pos": [
+    44.61,
+    0.0,
+    39.67
+   ],
+   "rotY": 170.6,
+   "scale": 1.19
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    49.27,
+    0.0,
+    39.58
+   ],
+   "rotY": 158.5,
+   "scale": 1.29
+  },
+  {
+   "model": "nature-kit/tree_palmDetailedTall.glb",
+   "pos": [
+    56.99,
+    0.0,
+    37.61
+   ],
+   "rotY": 189.5,
+   "scale": 1.16
+  },
+  {
+   "model": "nature-kit/tree_pineRoundD.glb",
+   "pos": [
+    62.42,
+    0.0,
+    38.48
+   ],
+   "rotY": 271.6,
+   "scale": 1.17
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    44.12,
+    0.0,
+    46.05
+   ],
+   "rotY": 29.0,
+   "scale": 1.04
+  },
+  {
+   "model": "nature-kit/tree_pineRoundD.glb",
+   "pos": [
+    49.02,
+    0.0,
+    44.42
+   ],
+   "rotY": 12.1,
+   "scale": 1.12
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    56.05,
+    0.0,
+    46.38
+   ],
+   "rotY": 96.3,
+   "scale": 1.02
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    61.35,
+    0.0,
+    45.54
+   ],
+   "rotY": 219.8,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -47.1,
+    0.0,
+    12.91
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -47.1,
+    0.0,
+    22.21
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -47.09,
+    0.0,
+    12.9
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -37.79,
+    0.0,
+    12.9
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -44.0,
+    0.0,
+    12.91
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -44.0,
+    0.0,
+    22.21
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -47.09,
+    0.0,
+    16.0
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -40.9,
+    0.0,
+    12.91
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -40.9,
+    0.0,
+    22.21
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -47.09,
+    0.0,
+    19.1
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/fence_simpleLow.glb",
+   "pos": [
+    -37.79,
+    0.0,
+    19.1
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/log_stackLarge.glb",
+   "pos": [
+    -47,
+    0.0,
+    13.5
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    -41.5,
+    0.0,
+    18.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -46.5,
+    0.0,
+    19
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/grass_large.glb",
+   "pos": [
+    -42,
+    0.0,
+    12.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -60,
+    0.0,
+    9
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -60.6,
+    0.0,
+    9
+   ],
+   "rotY": 130.1
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -59.3,
+    0.0,
+    9.3
+   ],
+   "rotY": 345.7
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -57,
+    0.0,
+    9
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -57.6,
+    0.0,
+    9
+   ],
+   "rotY": 85.4
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -56.3,
+    0.0,
+    9.3
+   ],
+   "rotY": 151.7
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -54,
+    0.0,
+    9
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -54.6,
+    0.0,
+    9
+   ],
+   "rotY": 225.0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -53.3,
+    0.0,
+    9.3
+   ],
+   "rotY": 12.1
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -51,
+    0.0,
+    9
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -51.6,
+    0.0,
+    9
+   ],
+   "rotY": 328.6
+  },
+  {
+   "model": "nature-kit/crop_pumpkin.glb",
+   "pos": [
+    -50.3,
+    0.0,
+    9.3
+   ],
+   "rotY": 183.6
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -60,
+    0.0,
+    12
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -60.6,
+    0.0,
+    12
+   ],
+   "rotY": 0.7
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -59.3,
+    0.0,
+    12.3
+   ],
+   "rotY": 162.6
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -57,
+    0.0,
+    12
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -57.6,
+    0.0,
+    12
+   ],
+   "rotY": 265.7
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -56.3,
+    0.0,
+    12.3
+   ],
+   "rotY": 138.9
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -54,
+    0.0,
+    12
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -54.6,
+    0.0,
+    12
+   ],
+   "rotY": 359.1
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -53.3,
+    0.0,
+    12.3
+   ],
+   "rotY": 160.4
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -51,
+    0.0,
+    12
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -51.6,
+    0.0,
+    12
+   ],
+   "rotY": 250.3
+  },
+  {
+   "model": "nature-kit/crops_cornStageD.glb",
+   "pos": [
+    -50.3,
+    0.0,
+    12.3
+   ],
+   "rotY": 38.5
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -60,
+    0.0,
+    15
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -60.6,
+    0.0,
+    15
+   ],
+   "rotY": 117.1
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -59.3,
+    0.0,
+    15.3
+   ],
+   "rotY": 46.7
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -57,
+    0.0,
+    15
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -57.6,
+    0.0,
+    15
+   ],
+   "rotY": 325.4
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -56.3,
+    0.0,
+    15.3
+   ],
+   "rotY": 42.1
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -54,
+    0.0,
+    15
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -54.6,
+    0.0,
+    15
+   ],
+   "rotY": 154.4
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -53.3,
+    0.0,
+    15.3
+   ],
+   "rotY": 161.7
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -51,
+    0.0,
+    15
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -51.6,
+    0.0,
+    15
+   ],
+   "rotY": 42.0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -50.3,
+    0.0,
+    15.3
+   ],
+   "rotY": 132.2
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -60,
+    0.0,
+    18
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -60.6,
+    0.0,
+    18
+   ],
+   "rotY": 268.3
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -59.3,
+    0.0,
+    18.3
+   ],
+   "rotY": 209.3
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -57,
+    0.0,
+    18
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -57.6,
+    0.0,
+    18
+   ],
+   "rotY": 286.8
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -56.3,
+    0.0,
+    18.3
+   ],
+   "rotY": 359.7
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -54,
+    0.0,
+    18
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -54.6,
+    0.0,
+    18
+   ],
+   "rotY": 9.7
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -53.3,
+    0.0,
+    18.3
+   ],
+   "rotY": 48.4
+  },
+  {
+   "model": "nature-kit/crops_dirtDoubleRow.glb",
+   "pos": [
+    -51,
+    0.0,
+    18
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -51.6,
+    0.0,
+    18
+   ],
+   "rotY": 69.0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    -50.3,
+    0.0,
+    18.3
+   ],
+   "rotY": 315.9
+  },
+  {
+   "model": "car-kit/tractor.glb",
+   "pos": [
+    -51.2,
+    0.0,
+    22.2
+   ],
+   "rotY": 200
+  },
+  {
+   "model": "nature-kit/tree_fat.glb",
+   "pos": [
+    -64.64,
+    0.0,
+    33.08
+   ],
+   "rotY": 244.2,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -57.06,
+    0.0,
+    32.74
+   ],
+   "rotY": 344.0,
+   "scale": 1.08
+  },
+  {
+   "model": "nature-kit/tree_default.glb",
+   "pos": [
+    -53.32,
+    0.0,
+    34.2
+   ],
+   "rotY": 334.9,
+   "scale": 1.23
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -44.77,
+    0.0,
+    31.67
+   ],
+   "rotY": 141.5,
+   "scale": 1.28
+  },
+  {
+   "model": "nature-kit/tree_fat.glb",
+   "pos": [
+    -64.02,
+    0.0,
+    38.76
+   ],
+   "rotY": 202.9,
+   "scale": 1.09
+  },
+  {
+   "model": "nature-kit/tree_fat.glb",
+   "pos": [
+    -59.18,
+    0.0,
+    39.13
+   ],
+   "rotY": 263.4,
+   "scale": 1.04
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -52.22,
+    0.0,
+    39.7
+   ],
+   "rotY": 288.3,
+   "scale": 1.03
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -47.28,
+    0.0,
+    38.41
+   ],
+   "rotY": 71.8,
+   "scale": 1.25
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -64.54,
+    0.0,
+    45.2
+   ],
+   "rotY": 71.6,
+   "scale": 1.29
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -59.19,
+    0.0,
+    44.82
+   ],
+   "rotY": 67.8,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -52.32,
+    0.0,
+    45.23
+   ],
+   "rotY": 135.2,
+   "scale": 1.21
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -45.64,
+    0.0,
+    45.98
+   ],
+   "rotY": 259.4,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/tree_tall.glb",
+   "pos": [
+    -64.71,
+    0.0,
+    -0.4
+   ],
+   "rotY": 220.6,
+   "scale": 1.14
+  },
+  {
+   "model": "nature-kit/tree_tall.glb",
+   "pos": [
+    -66.32,
+    0.0,
+    6.96
+   ],
+   "rotY": 30.4,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -64.63,
+    0.0,
+    11.64
+   ],
+   "rotY": 61.4,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -67.14,
+    0.0,
+    17.98
+   ],
+   "rotY": 72.5,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/tree_tall.glb",
+   "pos": [
+    -67.15,
+    0.0,
+    23.21
+   ],
+   "rotY": 302.8,
+   "scale": 1.11
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -66.67,
+    0.0,
+    29.47
+   ],
+   "rotY": 173.8,
+   "scale": 1.13
+  },
+  {
+   "model": "nature-kit/tree_palmTall.glb",
+   "pos": [
+    -27,
+    0.0,
+    -27.5
+   ],
+   "rotY": 0,
+   "scale": 1.0
+  },
+  {
+   "model": "nature-kit/tree_palmBend.glb",
+   "pos": [
+    -20.5,
+    0.0,
+    -26
+   ],
+   "rotY": 140,
+   "scale": 1.0
+  },
+  {
+   "model": "nature-kit/tree_palmDetailedShort.glb",
+   "pos": [
+    -26.5,
+    0.0,
+    -22.5
+   ],
+   "rotY": 60,
+   "scale": 1.0
+  },
+  {
+   "model": "nature-kit/tree_palmShort.glb",
+   "pos": [
+    -21,
+    0.0,
+    -30
+   ],
+   "rotY": 200,
+   "scale": 1.0
+  },
+  {
+   "model": "nature-kit/plant_bushLarge.glb",
+   "pos": [
+    -23,
+    0.0,
+    -31
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/plant_bushDetailed.glb",
+   "pos": [
+    -27.5,
+    0.0,
+    -31
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_purpleA.glb",
+   "pos": [
+    -21.98,
+    0.0,
+    -22.74
+   ],
+   "rotY": 104.7,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/flower_purpleB.glb",
+   "pos": [
+    -22.8,
+    0.0,
+    -27.34
+   ],
+   "rotY": 113.6,
+   "scale": 1.28
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -24.98,
+    0.0,
+    -22.12
+   ],
+   "rotY": 232.6,
+   "scale": 1.18
+  },
+  {
+   "model": "nature-kit/flower_redB.glb",
+   "pos": [
+    -22.72,
+    0.0,
+    -22.25
+   ],
+   "rotY": 225.5,
+   "scale": 1.22
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -27.25,
+    0.0,
+    -25.36
+   ],
+   "rotY": 283.0,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -21.97,
+    0.0,
+    -23.45
+   ],
+   "rotY": 126.4,
+   "scale": 1.02
+  },
+  {
+   "model": "nature-kit/flower_redB.glb",
+   "pos": [
+    -25.17,
+    0.0,
+    -22.5
+   ],
+   "rotY": 4.2,
+   "scale": 1.18
+  },
+  {
+   "model": "nature-kit/flower_redB.glb",
+   "pos": [
+    -23.44,
+    0.0,
+    -27.29
+   ],
+   "rotY": 43.1,
+   "scale": 1.02
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    -26.36,
+    0.0,
+    -24.17
+   ],
+   "rotY": 306.1,
+   "scale": 1.07
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    -24.43,
+    0.0,
+    -27.37
+   ],
+   "rotY": 112.0,
+   "scale": 1.01
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    -23.32,
+    0.0,
+    23.33
+   ],
+   "rotY": 297.1,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/flower_purpleB.glb",
+   "pos": [
+    -22.29,
+    0.0,
+    25.69
+   ],
+   "rotY": 353.5,
+   "scale": 1.26
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -26.75,
+    0.0,
+    27.16
+   ],
+   "rotY": 161.1,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -21.51,
+    0.0,
+    29.32
+   ],
+   "rotY": 308.3,
+   "scale": 1.25
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    -24.79,
+    0.0,
+    25.31
+   ],
+   "rotY": 223.3,
+   "scale": 1.21
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    -22.2,
+    0.0,
+    24.56
+   ],
+   "rotY": 38.3,
+   "scale": 1.24
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    -27.28,
+    0.0,
+    27.38
+   ],
+   "rotY": 166.4,
+   "scale": 1.02
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -21.78,
+    0.0,
+    28.25
+   ],
+   "rotY": 331.7,
+   "scale": 1.03
+  },
+  {
+   "model": "nature-kit/flower_purpleA.glb",
+   "pos": [
+    -21.52,
+    0.0,
+    30.58
+   ],
+   "rotY": 85.5,
+   "scale": 1.23
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    -26.5,
+    0.0,
+    31
+   ],
+   "rotY": 30,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/plant_bushLarge.glb",
+   "pos": [
+    -21.5,
+    0.0,
+    24.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    21.42,
+    0.0,
+    30.39
+   ],
+   "rotY": 312.4,
+   "scale": 1.16
+  },
+  {
+   "model": "nature-kit/flower_purpleA.glb",
+   "pos": [
+    25.62,
+    0.0,
+    24.09
+   ],
+   "rotY": 151.6,
+   "scale": 1.29
+  },
+  {
+   "model": "nature-kit/flower_purpleB.glb",
+   "pos": [
+    23.98,
+    0.0,
+    23.99
+   ],
+   "rotY": 92.4,
+   "scale": 1.04
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    21.81,
+    0.0,
+    28.84
+   ],
+   "rotY": 290.5,
+   "scale": 1.11
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    22.87,
+    0.0,
+    30.92
+   ],
+   "rotY": 79.5,
+   "scale": 1.14
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    22.99,
+    0.0,
+    29.51
+   ],
+   "rotY": 233.5,
+   "scale": 1.08
+  },
+  {
+   "model": "nature-kit/flower_redC.glb",
+   "pos": [
+    28.32,
+    0.0,
+    26.81
+   ],
+   "rotY": 199.7,
+   "scale": 1.27
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    22.14,
+    0.0,
+    30.41
+   ],
+   "rotY": 118.4,
+   "scale": 1.18
+  },
+  {
+   "model": "nature-kit/flower_purpleB.glb",
+   "pos": [
+    25.78,
+    0.0,
+    23.58
+   ],
+   "rotY": 302.5,
+   "scale": 1.03
+  },
+  {
+   "model": "nature-kit/tree_oak.glb",
+   "pos": [
+    21.5,
+    0.0,
+    31
+   ],
+   "rotY": 30,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/plant_bushLarge.glb",
+   "pos": [
+    26.5,
+    0.0,
+    24.5
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/tree_detailed.glb",
+   "pos": [
+    24,
+    0.0,
+    -28
+   ],
+   "rotY": 50,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    22.97,
+    0.0,
+    -27.93
+   ],
+   "rotY": 79.0,
+   "scale": 1.12
+  },
+  {
+   "model": "nature-kit/flower_redB.glb",
+   "pos": [
+    23.54,
+    0.0,
+    -23.41
+   ],
+   "rotY": 25.0,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/flower_redC.glb",
+   "pos": [
+    24.05,
+    0.0,
+    -23.99
+   ],
+   "rotY": 187.4,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/flower_redB.glb",
+   "pos": [
+    22.4,
+    0.0,
+    -26.43
+   ],
+   "rotY": 43.6,
+   "scale": 1.22
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    22.01,
+    0.0,
+    -26.41
+   ],
+   "rotY": 351.5,
+   "scale": 1.13
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    25.18,
+    0.0,
+    -23.95
+   ],
+   "rotY": 59.2,
+   "scale": 1.06
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    23.04,
+    0.0,
+    -24.84
+   ],
+   "rotY": 240.2,
+   "scale": 1.18
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    13.55,
+    0.0,
+    8.48
+   ],
+   "rotY": 211.6,
+   "scale": 1.1
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    13.24,
+    0.0,
+    8.33
+   ],
+   "rotY": 118.8,
+   "scale": 1.31
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    13.28,
+    0.0,
+    7.26
+   ],
+   "rotY": 39.8,
+   "scale": 1.36
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    11.67,
+    0.0,
+    6.86
+   ],
+   "rotY": 66.3,
+   "scale": 1.38
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    17.08,
+    0.0,
+    5.86
+   ],
+   "rotY": 215.5,
+   "scale": 1.16
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    13.77,
+    0.0,
+    7.59
+   ],
+   "rotY": 277.9,
+   "scale": 1.04
+  },
+  {
+   "model": "nature-kit/flower_redC.glb",
+   "pos": [
+    16.98,
+    0.0,
+    4.38
+   ],
+   "rotY": 274.6,
+   "scale": 1.34
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    17.28,
+    0.0,
+    5.32
+   ],
+   "rotY": 205.4,
+   "scale": 1.36
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    16.48,
+    0.0,
+    5.73
+   ],
+   "rotY": 317.5,
+   "scale": 1.34
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    15.61,
+    0.0,
+    7.6
+   ],
+   "rotY": 70.1,
+   "scale": 1.37
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    16.81,
+    0.0,
+    1.59
+   ],
+   "rotY": 312.2,
+   "scale": 1.34
+  },
+  {
+   "model": "nature-kit/flower_yellowA.glb",
+   "pos": [
+    14.85,
+    0.0,
+    1.09
+   ],
+   "rotY": 12.6,
+   "scale": 1.27
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    11.02,
+    0.0,
+    4.98
+   ],
+   "rotY": 284.2,
+   "scale": 1.11
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    16.74,
+    0.0,
+    7.24
+   ],
+   "rotY": 291.5,
+   "scale": 1.29
+  },
+  {
+   "model": "nature-kit/flower_purpleC.glb",
+   "pos": [
+    13.37,
+    0.0,
+    1.01
+   ],
+   "rotY": 318.6,
+   "scale": 1.36
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    11.21,
+    0.0,
+    5.78
+   ],
+   "rotY": 73.5,
+   "scale": 1.18
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    17.6,
+    0.0,
+    6.2
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/crops_wheatStageB.glb",
+   "pos": [
+    17.9,
+    0.0,
+    2.4
+   ],
+   "rotY": 50
+  },
+  {
+   "model": "nature-kit/crops_wheatStageA.glb",
+   "pos": [
+    10.4,
+    0.0,
+    6.6
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/log.glb",
+   "pos": [
+    11,
+    0.0,
+    1.5
+   ],
+   "rotY": 30
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -10.2,
+    0.0,
+    9.6
+   ],
+   "rotY": 192.9
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -9.5,
+    0.0,
+    9.6
+   ],
+   "rotY": 189.3
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -8.8,
+    0.0,
+    9.6
+   ],
+   "rotY": 135.6
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -6.2,
+    0.0,
+    -7.4
+   ],
+   "rotY": 303.8
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -5.5,
+    0.0,
+    -7.4
+   ],
+   "rotY": 30.4
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -4.8,
+    0.0,
+    -7.4
+   ],
+   "rotY": 69.0
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -12.2,
+    0.0,
+    -0.4
+   ],
+   "rotY": 75.4
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -11.5,
+    0.0,
+    -0.4
+   ],
+   "rotY": 27.1
+  },
+  {
+   "model": "nature-kit/crop_carrot.glb",
+   "pos": [
+    -10.8,
+    0.0,
+    -0.4
+   ],
+   "rotY": 108.5
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    -11
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_redC.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    -11
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    -2
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    -2
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    11
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_yellowB.glb",
+   "pos": [
+    -29.5,
+    0.0,
+    11
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "city-kit-commercial/detail-parasol-a.glb",
+   "pos": [
+    -30.6,
+    0.0,
+    0
+   ],
+   "rotY": 0,
+   "scale": 0.6
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    29.5,
+    0.0,
+    -11
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_yellowC.glb",
+   "pos": [
+    29.5,
+    0.0,
+    -11
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    29.5,
+    0.0,
+    -2
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_redA.glb",
+   "pos": [
+    29.5,
+    0.0,
+    -2
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "nature-kit/pot_large.glb",
+   "pos": [
+    29.5,
+    0.0,
+    11
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/flower_purpleA.glb",
+   "pos": [
+    29.5,
+    0.0,
+    11
+   ],
+   "rotY": 0,
+   "scale": 1.2
+  },
+  {
+   "model": "city-kit-commercial/detail-parasol-a.glb",
+   "pos": [
+    30.6,
+    0.0,
+    0
+   ],
+   "rotY": 0,
+   "scale": 0.6
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    3.88,
+    0.01,
+    1.61
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    1.61,
+    0.01,
+    3.88
+   ],
+   "rotY": 45
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    -1.61,
+    0.01,
+    3.88
+   ],
+   "rotY": 90
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    -3.88,
+    0.01,
+    1.61
+   ],
+   "rotY": 135
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    -3.88,
+    0.01,
+    -1.61
    ],
    "rotY": 180
   },
   {
-   "model": "car-kit/garbage-truck.glb",
+   "model": "nature-kit/path_stoneCircle.glb",
    "pos": [
-    14,
-    0.0,
-    17.8
+    -1.61,
+    0.01,
+    -3.88
    ],
-   "rotY": -90
+   "rotY": 225
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    1.61,
+    0.01,
+    -3.88
+   ],
+   "rotY": 270
+  },
+  {
+   "model": "nature-kit/path_stoneCircle.glb",
+   "pos": [
+    3.88,
+    0.01,
+    -1.61
+   ],
+   "rotY": 315
   }
  ]
 }

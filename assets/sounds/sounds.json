@@ -8,7 +8,11 @@
   "bark":       { "files": ["bark_0.wav", "bark_1.wav"], "gain": 0.45 },
   "select":     { "files": ["select_0.wav"], "gain": 0.5, "ui": true },
   "move":       { "files": ["move_0.wav"], "gain": 0.35, "ui": true },
-  "shutter":    { "files": ["library/kenney-rpg-audio/metalClick.ogg"], "gain": 0.6, "ui": true },
+  "shutter":    { "ui": true, "gain": 0.7, "layers": [
+                  { "file": "library/kenney-ui-audio/mouseclick1.ogg", "at": 0.0, "gain": 0.9 },
+                  { "file": "library/kenney-ui-audio/click2.ogg", "at": 0.0, "gain": 0.6, "rate": 0.8 },
+                  { "file": "library/kenney-rpg-audio/metalLatch.ogg", "at": 0.045, "gain": 0.7 },
+                  { "file": "library/kenney-ui-audio/switch33.ogg", "at": 0.2, "gain": 0.25, "rate": 1.3 } ] },
   "jingle_start": { "files": ["library/kenney-music-jingles/pizzicato/jingles_PIZZI00.ogg"], "gain": 0.45, "ui": true },
   "jingle_best":  { "files": ["library/kenney-music-jingles/pizzicato/jingles_PIZZI10.ogg"], "gain": 0.5, "ui": true },
   "jingle_end":   { "files": ["library/kenney-music-jingles/pizzicato/jingles_PIZZI16.ogg"], "gain": 0.45, "ui": true }
