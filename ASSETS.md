@@ -42,6 +42,15 @@
 
 게임에서 쓰지 않는 소리까지 원본 그대로 넣었습니다. 목록과 쓰는 법은 `assets/sounds/library/SOUNDS.md`.
 
+P3에서 라이브러리 파일을 그대로(변환 없이 Ogg) `sounds.json` 역할로 쓰는 것:
+
+| 역할 | 파일 | 원본 | 라이선스 |
+|---|---|---|---|
+| `shutter` 셔터 | `library/kenney-rpg-audio/metalClick.ogg` | Kenney RPG Audio | CC0 |
+| `jingle_start` 라운드 시작 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI00.ogg` | Kenney Music Jingles | CC0 |
+| `jingle_best` 인생샷 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI10.ogg` | Kenney Music Jingles | CC0 |
+| `jingle_end` 라운드 끝 | `library/kenney-music-jingles/pizzicato/jingles_PIZZI16.ogg` | Kenney Music Jingles | CC0 |
+
 | 폴더 | 원본 | 개수 |
 |---|---|---:|
 | `kenney-impact-sounds` | Kenney Impact Sounds, https://kenney.nl/assets/impact-sounds | 130 |

@@ -4,6 +4,8 @@
 //   2) 잘림 (W09)  : R 중 화면 [-1, 1]² 안에 들어온 넓이 비율. 0.3 미만이면 "피사체 없음"으로 제외
 //   3) 크기, 구도  : 화면 차지 비율, R 중심과 3분할 교차점 (±1/3, ±1/3) 사이 거리
 //   4) 가림 (W10)  : 카메라 → 동물 샘플 점 5개로 ray를 쏘고, 충돌체 상자와 slab 방법으로 교차 검사
+//      + 격자 가속   : 바닥(x, z)을 8 m 칸으로 나눠 칸마다 걸친 상자 목록을 미리 만들고, ray가 지나가는
+//                      칸만 DDA로 따라가며 그 칸의 상자만 검사합니다. 결과는 전부 검사(brute force)와 같습니다.
 // three.js의 project / Frustum / Raycaster / Ray.intersectBox 같은 내장 판정은 쓰지 않습니다.
 // 쓰는 것: 행렬 값(projectionMatrix, matrixWorldInverse, matrixWorld)과 Box3.setFromObject(상자 얻기)뿐.
 import * as THREE from 'three';
@@ -18,7 +20,12 @@ export const PHOTO = {
   COMP_MIN: 0.3,         // 구도 최저점
   SAMPLES: 5,            // 가림 판정 샘플 점 수 (중심, 위, 아래, 왼쪽, 오른쪽)
   EPS: 1e-9,
+  GRID: true,            // 가림 판정에 균일 격자 사용 (false면 상자 전부 검사, 성능 비교용)
+  CELL: 8,               // m, 격자 한 칸
 };
+
+// 마지막 판정의 가림 검사 통계 (원리 보기·성능 비교용)
+export const occStats = { rays: 0, tests: 0, boxes: 0, cells: 0 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -136,17 +143,117 @@ function samplePoints(box, right) {
   ];
 }
 
+// ------------------------------------------------------------ 격자 가속 (Should)
+// 바닥 평면 (x, z)을 CELL × CELL 칸으로 나눈 균일 격자. 상자는 걸친 칸 모두에 들어갑니다.
+// 충돌체(건물, 나무)는 움직이지 않으므로 처음 한 번만 만들고 재사용합니다.
+const gridCache = new WeakMap();
+function buildGrid(boxes, S) {
+  let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+  for (const b of boxes) {
+    minX = Math.min(minX, b.lo[0]); maxX = Math.max(maxX, b.hi[0]);
+    minZ = Math.min(minZ, b.lo[2]); maxZ = Math.max(maxZ, b.hi[2]);
+  }
+  const nx = Math.max(1, Math.ceil((maxX - minX) / S)), nz = Math.max(1, Math.ceil((maxZ - minZ) / S));
+  const cells = Array.from({ length: nx * nz }, () => []);
+  const cx = (x) => clamp(Math.floor((x - minX) / S), 0, nx - 1);
+  const cz = (z) => clamp(Math.floor((z - minZ) / S), 0, nz - 1);
+  boxes.forEach((b, i) => {
+    for (let ix = cx(b.lo[0]); ix <= cx(b.hi[0]); ix++)
+      for (let iz = cz(b.lo[2]); iz <= cz(b.hi[2]); iz++) cells[iz * nx + ix].push(i);
+  });
+  return { boxes, S, minX, minZ, maxX, maxZ, nx, nz, cells, stamp: new Int32Array(boxes.length), rayId: 0 };
+}
+function gridFor(colliders) {
+  let g = gridCache.get(colliders);
+  if (!g || g.S !== PHOTO.CELL || g.boxes.length !== colliders.length) {
+    g = buildGrid(colliders.map(colliderBox), PHOTO.CELL);
+    gridCache.set(colliders, g);
+  }
+  return g;
+}
+
+// 상자 하나 검사: 동물보다 앞(카메라 쪽)에서 맞으면 가림
+function blocks(o, dir, dist, b) {
+  occStats.tests++;
+  const t = rayBox(o, dir, b.lo, b.hi);
+  return t !== null && t < dist - 0.01;
+}
+
+// 전부 검사: 상자 N개를 하나씩 (ray 하나에 최대 N번)
+function occludedBrute(o, dir, dist, boxes) {
+  return boxes.some((b) => blocks(o, dir, dist, b));
+}
+
+// 격자 검사: ray가 지나가는 칸만 차례로 방문 (2D DDA, Amanatides & Woo)
+//   tMax = 다음 x(또는 z) 칸 경계에 닿는 t, tDelta = 칸 하나를 건너는 데 드는 t
+//   둘 중 작은 쪽 축으로 한 칸씩 나아가며, t가 동물까지 거리(dist)를 넘으면 멈춤
+function occludedGrid(o, dir, dist, g) {
+  const id = ++g.rayId;
+  // ray가 격자 바닥 사각형에 들어가고 나오는 t (y는 무한히 높은 기둥으로 보고 2D slab)
+  const t01 = rayBox(o, dir, [g.minX, -1e9, g.minZ], [g.maxX, 1e9, g.maxZ]);
+  if (t01 === null || t01 > dist) return false;
+  const [dx, , dz] = dir, S = g.S;
+  const px = o[0] + dx * t01, pz = o[2] + dz * t01;
+  let ix = clamp(Math.floor((px - g.minX) / S), 0, g.nx - 1);
+  let iz = clamp(Math.floor((pz - g.minZ) / S), 0, g.nz - 1);
+  const stepX = dx > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
+  const tDeltaX = Math.abs(dx) < PHOTO.EPS ? Infinity : S / Math.abs(dx);
+  const tDeltaZ = Math.abs(dz) < PHOTO.EPS ? Infinity : S / Math.abs(dz);
+  let tMaxX = Math.abs(dx) < PHOTO.EPS ? Infinity : (g.minX + (ix + (dx > 0 ? 1 : 0)) * S - o[0]) / dx;
+  let tMaxZ = Math.abs(dz) < PHOTO.EPS ? Infinity : (g.minZ + (iz + (dz > 0 ? 1 : 0)) * S - o[2]) / dz;
+  for (;;) {
+    occStats.cells++;
+    for (const i of g.cells[iz * g.nx + ix]) {
+      if (g.stamp[i] === id) continue;          // 여러 칸에 걸친 상자는 ray 하나당 한 번만 검사
+      g.stamp[i] = id;
+      if (blocks(o, dir, dist, g.boxes[i])) return true;
+    }
+    if (tMaxX < tMaxZ) {
+      if (tMaxX > dist) return false;
+      ix += stepX; tMaxX += tDeltaX;
+    } else {
+      if (tMaxZ > dist) return false;
+      iz += stepZ; tMaxZ += tDeltaZ;
+    }
+    if (ix < 0 || iz < 0 || ix >= g.nx || iz >= g.nz) return false;   // 격자 밖으로 나감
+  }
+}
+
 // 샘플 점마다 안 가려졌는지 (true / false). 안 가려진 비율이 C가림.
-function visibility(points, eye, boxes) {
+function visibility(points, eye, colliders) {
+  const g = PHOTO.GRID ? gridFor(colliders) : null;
+  const boxes = g ? g.boxes : colliders.map(colliderBox);
+  occStats.boxes = boxes.length;
   return points.map((p) => {
     const d = [p.x - eye.x, p.y - eye.y, p.z - eye.z];
     const dist = Math.hypot(...d);
     if (dist < PHOTO.EPS) return true;
     const dir = d.map((v) => v / dist);
     const o = [eye.x, eye.y, eye.z];
-    // 동물보다 앞(카메라 쪽)에서 맞는 상자만 가림으로 셉니다
-    return !boxes.some((b) => { const t = rayBox(o, dir, b.lo, b.hi); return t !== null && t < dist - 0.01; });
+    occStats.rays++;
+    return !(g ? occludedGrid(o, dir, dist, g) : occludedBrute(o, dir, dist, boxes));
   });
+}
+
+// 성능 비교: 같은 장면을 격자 없이 / 격자로 n번씩 판정해서 셔터 1회 평균 ms와 상자 검사 수를 잽니다.
+// 콘솔에서 (?debug) game.benchmark() 로 부릅니다. 두 방식의 점수가 같은지도 확인합니다.
+export function benchmarkOcclusion(camera, animals, colliders, n = 200) {
+  const saved = PHOTO.GRID, out = {};
+  for (const mode of [false, true]) {
+    PHOTO.GRID = mode;
+    scorePhoto(camera, animals, colliders);   // 격자를 미리 만들어 둠 (첫 판정 비용 제외)
+    const t0 = performance.now();
+    let r;
+    for (let i = 0; i < n; i++) r = scorePhoto(camera, animals, colliders);
+    out[mode ? 'grid' : 'brute'] = {
+      ms: (performance.now() - t0) / n, rays: occStats.rays, tests: occStats.tests, cells: occStats.cells,
+      scores: (r.all ?? []).map((a) => a.base),
+    };
+  }
+  PHOTO.GRID = saved;
+  out.same = JSON.stringify(out.grid.scores) === JSON.stringify(out.brute.scores);
+  out.boxes = occStats.boxes;
+  return out;
 }
 
 // ------------------------------------------------------------ 조언: 가장 낮은 계수 기준
@@ -172,7 +279,7 @@ export function scorePhoto(camera, animals, colliders) {
   const M = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();   // 카메라 x축
-  let boxes = null;              // 가림 검사가 필요할 때만 만듭니다
+  occStats.rays = occStats.tests = occStats.cells = 0;
 
   let best = null;
   const all = [];
@@ -188,9 +295,8 @@ export function scorePhoto(camera, animals, colliders) {
     // 화면 밖(잘림 < 0.3)인 동물은 ray를 쏘기 전에 제외 (15마리 × 5 ray = 최대 75개)
     if (!k || k.cut < PHOTO.MIN_CUT) continue;
 
-    boxes ??= colliders.map(colliderBox);
     const pts = samplePoints(box, right);
-    const vis = visibility(pts, eye, boxes);
+    const vis = visibility(pts, eye, colliders);
     k.occ = vis.filter(Boolean).length / vis.length;
 
     const base = 100 * k.cut * k.size * k.comp * k.occ;
@@ -215,5 +321,6 @@ export function scorePhoto(camera, animals, colliders) {
 
   if (!best) return { score: 0, base: 0, advice: '피사체 없음 · 동물이 화면에 들어오게 찍어 보세요.', all };
   best.all = all;
+  best.occStats = { ...occStats, grid: PHOTO.GRID };   // 원리 보기: 상자 검사 수 (격자 vs 전부)
   return best;
 }

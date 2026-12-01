@@ -294,11 +294,14 @@ function takePhoto() {
   const result = scorePhoto(camera, animals, colliders);
   const shot = { blob: null, url: null, result, time: simT };
   shot.ready = new Promise((done) => renderer.domElement.toBlob((b) => {
-    shot.blob = b; shot.url = URL.createObjectURL(b); done(shot);
+    shot.blob = b; shot.url = b ? URL.createObjectURL(b) : null; done(shot);   // b is null for a 0-size canvas
   }, 'image/jpeg', 0.9));
   photos.push(shot);
   hudPhotos.textContent = photos.length;
-  roundView.popup(round.addPhoto(result, shot));
+  // action shot: the dog is the main subject while it carries the ball back
+  const action = result?.species === 'dog' && dog.state === 'RETURN';
+  sound.play('shutter');
+  roundView.popup(round.addPhoto(result, shot, action));
 }
 
 // ------------------------------------------------------------ round (60 s, 10 frames of film)
@@ -317,7 +320,11 @@ round.onStart.push(() => {
   walkTarget = null;
   pandaClock = 0;
   roundView.hideScreens();
+  if (!freePlay) sound.play('jingle_start');
 });
+// jingles always come with text on screen (popup tag, result screen), never sound alone
+round.onPhoto.push((r, e) => { if (e.best) sound.play('jingle_best'); });
+round.onEnd.push(() => sound.play('jingle_end'));
 round.onEnd.push((r) => {
   setViewfinder(false);
   shutterWanted = false;

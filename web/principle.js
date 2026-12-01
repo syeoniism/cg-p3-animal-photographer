@@ -111,6 +111,9 @@ export class Principle {
       `③ 크기 = 화면의 ${pct}% (8~25%면 1) → <b>${f(k.size)}</b>`,
       `④ 구도 = R 중심 ● ↔ 가까운 교차점 ◎ 거리 → <b>${f(k.comp)}</b>`,
       `⑤ 가림 = ray 5개 중 ○ ${seen}개 안 가려짐, ✕ ${5 - seen}개 가려짐 → <b>${f(k.occ)}</b>`,
+      ...(r.occStats ? [r.occStats.grid
+        ? `　격자 8 m: ray ${r.occStats.rays}개가 칸 ${r.occStats.cells}개만 지나며 상자 <b>${r.occStats.tests}번</b> 검사 (전부 검사면 최대 ${r.occStats.rays * r.occStats.boxes}번)`
+        : `　전부 검사: ray ${r.occStats.rays}개 × 상자 ${r.occStats.boxes}개 → <b>${r.occStats.tests}번</b> 검사`] : []),
       `점수 = 100 × ${f(k.cut)} × ${f(k.size)} × ${f(k.comp)} × ${f(k.occ)} = <b>${r.base}</b>` +
         (r.mult !== 1 ? ` × 희귀도 ${r.mult} = <b>${r.score}</b>` : ''),
     ].join('<br>');
