@@ -22,9 +22,12 @@ export function makeCollider(name, box, pos) {
 
 // Move a circle (pos.xz, radius) out of every collider. Sliding along walls comes
 // for free: only the component into the wall is removed.
-export function pushOut(pos, radius, colliders) {
+// feet (m, optional): height of the feet. Colliders whose top is below the feet are jumped over,
+// so a jumping player passes over low fences, benches and boxes (animals and the ball keep 0).
+export function pushOut(pos, radius, colliders, feet = 0) {
   let px = pos.x, pz = pos.z;
   for (const c of colliders) {
+    if (feet >= c.height - STAND_TOLERANCE) continue;
     if (c.type === 'box') {
       const qx = Math.min(Math.max(px, c.lo[0]), c.hi[0]);   // closest point of the box
       const qz = Math.min(Math.max(pz, c.lo[1]), c.hi[1]);
@@ -52,6 +55,18 @@ export function pushOut(pos, radius, colliders) {
   }
   pos.x = px; pos.z = pz;
   return pos;
+}
+
+// Height of the floor under pos: the top of a box collider the point is over and that is not
+// above the feet (pos.y), else 0. Lets the player land on and walk along low things after a jump.
+export const STAND_TOLERANCE = 0.05;   // m, a top this little above the feet still counts as under them
+export function floorUnder(pos, colliders) {
+  let floor = 0;
+  for (const c of colliders) {
+    if (c.type !== 'box' || c.height > pos.y + STAND_TOLERANCE || c.height <= floor) continue;
+    if (pos.x >= c.lo[0] && pos.x <= c.hi[0] && pos.z >= c.lo[1] && pos.z <= c.hi[1]) floor = c.height;
+  }
+  return floor;
 }
 
 export class Ball {

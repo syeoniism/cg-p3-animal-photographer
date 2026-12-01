@@ -19,7 +19,7 @@
 // react (optional): when the player waves (E) close by, the animal answers with a short cute move
 //   (REACT, then back to WANDER): hop, spin, nod, roll, waddle (come over), follow (trail the player).
 import * as THREE from 'three';
-import { pushOut } from './physics.js';
+import { floorUnder, pushOut } from './physics.js';
 
 export function turnToward(heading, target, rate, dt) {
   let d = (target - heading + Math.PI) % (2 * Math.PI);
@@ -79,9 +79,10 @@ export class Player {
     this.vy = 0;             // vertical speed, m/s (jumping)
     this.onJump = [];        // observers: f(player)
     this.onLand = [];        // observers: f(player)
+    this.floor = 0;          // height it stands on: 0, or the top of a low box it jumped onto
   }
   get pos() { return this.obj.position; }
-  get grounded() { return this.obj.position.y <= 0 && this.vy <= 0; }
+  get grounded() { return this.obj.position.y <= this.floor + 1e-3 && this.vy <= 0; }
 
   // Space: jump straight up (moving keeps working in the air)
   jump() {
@@ -116,22 +117,24 @@ export class Player {
   // face: optional ground vector to keep facing while moving (camera forward for WASD)
   update(dt, move, sprint, face = null) {
     let speed = 0, backward = false;
-    // vertical: semi-implicit Euler like the ball, the ground is y = 0
-    if (this.vy !== 0 || this.obj.position.y > 0) {
+    // vertical: semi-implicit Euler like the ball. The floor is y = 0, or the top of a low box
+    // (fence, bench, crate) under the player once it is above it: jump on, walk along, drop off
+    this.floor = floorUnder(this.obj.position, this.colliders);
+    if (this.vy !== 0 || this.obj.position.y > this.floor) {
       this.vy -= Player.GRAVITY * dt;
       this.obj.position.y += this.vy * dt;
-      if (this.obj.position.y <= 0) {
-        this.obj.position.y = 0;
+      if (this.obj.position.y <= this.floor) {
+        this.obj.position.y = this.floor;
         this.vy = 0;
         for (const f of this.onLand) f(this);
       }
     }
-    const air = this.obj.position.y > 0;
+    const air = this.obj.position.y > this.floor + 1e-3;
     if (move.lengthSq() > 1e-12) {
       speed = sprint ? Player.SPRINT : Player.WALK;
       const bx = this.obj.position.x, bz = this.obj.position.z;
       this.obj.position.addScaledVector(move, speed * dt);
-      pushOut(this.obj.position, Player.RADIUS, this.colliders);
+      pushOut(this.obj.position, Player.RADIUS, this.colliders, this.obj.position.y);   // jumped high enough: passes over
       this.stride += Math.hypot(this.obj.position.x - bx, this.obj.position.z - bz);
       if (!air && this.stride > (sprint ? 1.25 : 0.75)) {  // metres between footsteps (none in the air)
         this.stride = 0;
