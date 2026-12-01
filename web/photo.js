@@ -2,7 +2,7 @@
 //   1) 투영 (W09)  : 동물 AABB 꼭짓점 8개 → 클립 좌표 (x, y, z, w) → w로 나눠 NDC → 화면 사각형 R
 //                    near 평면(w = near) 뒤로 넘어가는 모서리는 그 평면에서 잘라서 씁니다 (클리핑).
 //   2) 잘림 (W09)  : R 중 화면 [-1, 1]² 안에 들어온 넓이 비율. 0.3 미만이면 "피사체 없음"으로 제외
-//   3) 크기, 구도  : 화면 차지 비율, R 중심과 3분할 교차점 (±1/3, ±1/3) 사이 거리
+//   3) 크기, 구도  : 화면 차지 비율, 화면 안에 남은 R의 중심과 아래쪽 교차점 (±1/3, −1/3) 사이 거리
 //   4) 가림 (W10)  : 카메라 → 동물 샘플 점 5개로 ray를 쏘고, 충돌체 상자와 slab 방법으로 교차 검사
 //      + 격자 가속   : 바닥(x, z)을 8 m 칸으로 나눠 칸마다 걸친 상자 목록을 미리 만들고, ray가 지나가는
 //                      칸만 DDA로 따라가며 그 칸의 상자만 검사합니다. 결과는 전부 검사(brute force)와 같습니다.
@@ -10,6 +10,8 @@
 // 쓰는 것: 행렬 값(projectionMatrix, matrixWorldInverse, matrixWorld)과 Box3.setFromObject(상자 얻기)뿐.
 import * as THREE from 'three';
 
+// SIZE_*와 base·score는 초기 곱셈 판정의 계산값으로 남겨 두었습니다.
+// 최종 사진 품질은 judge.js가 area와 다섯 항목을 읽어 다시 계산합니다.
 export const PHOTO = {
   MIN_CUT: 0.3,          // R이 이 비율 미만으로 화면에 들어오면 피사체 없음
   SIZE_ZERO: 0.005,      // 화면의 0.5% 이하: 크기 0점
@@ -275,8 +277,8 @@ function adviceFor(k) {
 // ------------------------------------------------------------ 메인
 // 반환: 주인공 { score, base, advice, name, species, mult, coeffs: { cut, size, comp, occ }, rect,
 //              center, thirds, samples: [{ ndc: [x, y], visible }] } + all (화면에 들어온 동물 전부, 같은 모양)
-//   base  = 100 × C잘림 × C크기 × C구도 × C가림 (0 ~ 100, 인생샷 판단은 이 값)
-//   score = base × 희귀도 배수 (총점에 더함)
+//   base  = 초기 곱셈 계수의 곱 × 100 (진단용으로 보존한 값)
+//   score = base × 희귀도 배수 (초기 값). 최종 품질 점수·주인공·인생샷은 judge.js/round.js가 다시 결정합니다.
 // center, thirds, samples 는 "원리 보기" 오버레이가 그리는 데만 씁니다.
 export function scorePhoto(camera, animals, colliders) {
   camera.updateMatrixWorld(true);

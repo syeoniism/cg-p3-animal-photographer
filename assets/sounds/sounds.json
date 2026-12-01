@@ -1,5 +1,5 @@
 {
-  "_comment": "role -> takes (one is picked at random each time), gain (linear, 0..1). All files are mono 44.1 kHz, peak -3 dBFS. Sources and licences: ASSETS.md",
+  "_comment": "role -> takes (one is picked at random each time), gain (linear, 0..1). Base WAV takes are mono 44.1 kHz, peak -3 dBFS; added shutter/jingle roles use library Ogg files or layers. Sources and licences: ASSETS.md",
   "step_grass": { "files": ["step_grass_0.wav", "step_grass_1.wav", "step_grass_2.wav", "step_grass_3.wav", "step_grass_4.wav"], "gain": 0.35 },
   "step_hard":  { "files": ["step_hard_0.wav", "step_hard_1.wav", "step_hard_2.wav"], "gain": 0.30 },
   "throw":      { "files": ["throw_0.wav", "throw_1.wav"], "gain": 0.55 },

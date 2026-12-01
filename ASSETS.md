@@ -1,8 +1,6 @@
 # 에셋 목록과 라이선스
 
-이 팩의 에셋은 던지기 소리 두 개(아래 효과음 표 참고)를 빼면 모두 **CC0 (Creative Commons Zero, public domain)** 입니다.
-출처 표기 없이 수정하고, 공개하고, 상업적으로도 쓸 수 있습니다.
-그래도 보고서와 발표 자료에 출처를 적어 주면 좋습니다.
+Starter Pack에서 제공한 모델·HDRI·텍스처·대부분의 효과음은 **CC0 (Creative Commons Zero, public domain)** 입니다. 던지기 소리 두 개는 earshot 코드(MIT)로 생성했습니다. 이번 작품에 추가한 글꼴은 CC0가 아니며, 아래 글꼴 표의 개별 이용 조건을 따릅니다.
 
 ## 3D 모델 (Kenney, kenney.nl)
 
@@ -23,7 +21,7 @@
 
 ## 효과음 (`assets/sounds`)
 
-모두 mono 44.1 kHz WAV이고, 피크를 -3 dBFS로 맞추고 앞쪽 무음을 잘랐습니다. 역할별 파일과 음량은 `sounds.json`입니다.
+아래 기본 효과음 WAV 21개는 mono 44.1 kHz이며, 피크를 -3 dBFS로 맞추고 앞쪽 무음을 잘랐습니다. 추가 셔터·징글은 라이브러리의 Ogg 파일을 그대로 사용합니다. 역할별 파일과 음량은 `sounds.json`입니다.
 
 | 파일 | 역할 | 원본 | 라이선스 |
 |---|---|---|---|
@@ -95,8 +93,8 @@ P3에서 라이브러리 파일을 그대로(변환 없이 Ogg) `sounds.json` �
 
 | 글꼴 | 파일 | 쓰는 곳 | 출처 / 라이선스 |
 |---|---|---|---|
-| Y페어링체 Regular·Bold (YPairingFont) | `YPairingFont-Regular.ttf`, `YPairingFont-Bold.ttf` | 제목, 버튼, 점수 숫자, 의뢰판 제목·상단 줄, 나침반 방위 | © 2025 KT Y, https://www.yspotlight.com · 무료 배포 폰트. 배포처 사용 범위 확인 필요(파일 안 표기: All rights reserved) |
-| 그리운 심심체 Regular (Griun Simsimche) | `GriunSimsimche-Regular.ttf` | 그 밖의 모든 글자(설명, 카드, 조작 안내, 폴라로이드 손글씨 캡션, 원리 보기 글자) | © 타이비(TypeE) & 김성제, http://www.griun.co.kr · 무료 배포 폰트. 파일 수정은 사전 허가 필요(파일은 수정 없이 그대로 사용). 배포처 사용 범위 확인 필요 |
+| Y페어링체 Regular·Bold (YPairingFont) | `YPairingFont-Regular.ttf`, `YPairingFont-Bold.ttf` | 제목, 버튼, 점수 숫자, 의뢰판 제목·상단 줄, 나침반 방위 | © 2025 KT Y, [공식 배포처](https://www.yspotlight.co.kr/download/font) · 누구나 자유롭게 사용·재배포 가능하다는 공식 안내. CC0 또는 OFL로 표시하지 않음 |
+| 그리운 심심체 Regular (Griun Simsimche) | `GriunSimsimche-Regular.ttf` | 그 밖의 모든 글자(설명, 카드, 조작 안내, 폴라로이드 손글씨 캡션, 원리 보기 글자) | © 타이비(TypeE) & 김성제, [공식 배포처](https://www.griun.co.kr/) · [이용 조건](https://www.griun.co.kr/license)의 웹사이트·프로그램 임베딩 허용 범위로 사용. 폰트 파일은 수정하지 않았으며, 독립적인 폰트 배포·수정·판매는 제공처 조건 적용 |
 
 ## 에셋을 더 쓰고 싶다면
 

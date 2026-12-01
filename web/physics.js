@@ -1,7 +1,7 @@
 // Collision, a bouncing ball, and mouse picking with rays.
-// Same rules and numbers as python/physics.py.
+// Based on python/physics.py; the web track also supports feet height and standing on low boxes.
 //
-// Colliders live on the ground plane (x, z), because characters only walk:
+// Colliders live on the ground plane (x, z), with height metadata for jumping and photo occlusion:
 //   { type: 'box', lo: [x, z], hi: [x, z], height }      from an AABB (houses, cars, fences)
 //   { type: 'circle', c: [x, z], r, height }            a trunk (trees)
 import * as THREE from 'three';
