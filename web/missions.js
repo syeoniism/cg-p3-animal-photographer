@@ -27,11 +27,9 @@ export const MISSIONS = [
   { id: 'pig', icon: '🐷', text: '돼지 사진', species: 'pig', tip: '잘 가려져요. 각도를 바꿔 봐요' },
   { id: 'best', icon: '🌟', text: '70점 넘는 사진', tip: '크게 · 교차점 · 안 가려지게 · 눈맞춤', test: (r) => r.score >= 70 },
   { id: 'chick', icon: '🐤', text: '병아리 사진', species: 'chick' },
-  { id: 'group', icon: '🐣', text: '병아리 2마리 한 장에', tip: '조금 떨어져서 무리를 담아요',
-    test: (r) => (r.all ?? []).filter((a) => a.species === 'chick' && a.score >= MIN).length >= 2 },
   { id: 'eye', icon: '👀', text: '눈맞춤 사진', tip: '동물이 나를 바라볼 때 찍어요', test: (r) => r.face >= 0.7 },
   { id: 'cat', icon: '🐱', text: '고양이 사진', species: 'cat', tip: '동쪽·서쪽 상점가에 살아요' },
-  { id: 'thirds', icon: '📐', text: '교차점 구도 사진', tip: '뷰파인더의 ◎ 4곳 중 하나에 동물 가운데(+)를 맞춰요. ◎가 ●로 바뀌면 찰칵!',
+  { id: 'thirds', icon: '📐', text: '교차점 구도 사진', tip: '뷰파인더 아래쪽 ◎ 2곳 중 하나에 동물 가운데(+)를 맞춰요. ◎가 ●로 바뀌면 찰칵!',
     test: (r) => (r.coeffs?.comp ?? 0) >= COMP_OK },
   { id: 'fox', icon: '🦊', text: '여우 사진', species: 'fox', tip: '6 m 안이면 도망가요. 멀리서 줌!' },
   { id: 'selfie', icon: '🤳', text: '판다랑 셀카', tip: '뷰파인더에서 C 로 셀카 모드! 판다가 내 뒤에 보이게 서서 찰칵',
@@ -90,7 +88,7 @@ export class Missions {
 }
 
 // the species a request points at (compass, compass bar): its own species, or the animal its photo needs
-export const targetSpecies = (m) => m?.species ?? ({ action: 'dog', group: 'chick', selfie: 'panda' })[m?.id] ?? null;
+export const targetSpecies = (m) => m?.species ?? ({ action: 'dog', selfie: 'panda' })[m?.id] ?? null;
 
 export class MissionView {
   static HINT_EVERY = 0.25;   // s between hint updates
