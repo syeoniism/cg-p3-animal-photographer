@@ -72,7 +72,8 @@ export class Round {
     }
     const isNew = score > 0 && r.species && !this.species.has(r.species);
     if (score > 0 && r.species) this.species.add(r.species);
-    if (isNew) { tags.push(`새 종류 ${this.species.size}/${Round.SPECIES}`); hash.push('#새친구'); }
+    // 60 s mode only: requests mode counts new species with the 도감 instead (main.js, missions.seen)
+    if (isNew && this.timed) { tags.push(`새 종류 ${this.species.size}/${Round.SPECIES}`); hash.push('#새친구'); }
     const entry = { score, bonus, advice: r.advice ?? '', tags, hash, best, checks: r.checks ?? null, shot,
                     n: this.shots.length + 1, species: score > 0 ? r.species ?? null : null, name: score > 0 ? r.name ?? null : null };
     this.shots.push(entry);

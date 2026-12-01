@@ -154,7 +154,11 @@ function updatePanda(dt) {
   const shown = pandaClock % PANDA.CYCLE >= PANDA.CYCLE - PANDA.SHOW;
   if (shown !== panda.obj.visible) {
     panda.obj.visible = shown;
-    if (shown) panda.obj.position.set(panda.brain.home.x, 0, panda.brain.home.z);   // comes out at home
+    if (shown) {                   // comes out at home, standing (a roll cut short by hiding does not carry on)
+      panda.obj.position.set(panda.brain.home.x, 0, panda.brain.home.z);
+      panda.obj.rotation.x = 0;
+      if (panda.brain.reacting) panda.brain.setState('WANDER');
+    }
   }
   const left = Math.ceil(PANDA.CYCLE - pandaClock % PANDA.CYCLE);                   // s until it hides
   const back = Math.ceil(PANDA.CYCLE - PANDA.SHOW - pandaClock % PANDA.CYCLE);    // s until it comes out
@@ -373,7 +377,10 @@ function takePhoto() {
   const entry = round.addPhoto(result, shot, action);
   if (selfie) { entry.tags.unshift('셀카'); entry.hash.unshift('#셀카'); }
   if (!round.timed) {              // photo requests: which ones did this photo complete?
+    const seenBefore = missions.seen.size;
     const done = missions.check(result ?? {}, { action: fetch, selfie });
+    // new in the 도감 (any animal in the photo, not only the main subject): same rule as the board
+    if (missions.seen.size > seenBefore) { entry.tags.push(`새 종류 ${missions.seen.size}/${Round.SPECIES}`); entry.hash.push('#새친구'); }
     for (const c of done) { entry.tags.unshift(`의뢰 완료: ${c.mission.text}`); entry.hash.unshift(`#${c.mission.hash}의뢰완료`); }
     if (done.length && !entry.best) sound.play('jingle_best');
     if (missions.finished) round.endIn = MISSION_END_DELAY;
@@ -390,7 +397,8 @@ const missions = new Missions();
 const missionView = new MissionView(missions, document.getElementById('missions'), document.getElementById('dex'));
 const MISSION_END_DELAY = 2.5;     // s to enjoy the last stamp before the result screen
 const BEST_KEY = 'p3-animal-photographer-best';                // 60 s challenge: points
-const MISSION_KEY = 'p3-animal-photographer-missions';         // requests: { done, time }
+const MISSION_KEY = 'p3-animal-photographer-missions-12';      // requests: { done, time }; -12: the 12-request set
+                                                               // (records of the old 14-request set would never be beaten)
 const loadBest = () => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } };
 const loadMissionBest = () => { try { return JSON.parse(localStorage.getItem(MISSION_KEY)); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: no saving */ } };
