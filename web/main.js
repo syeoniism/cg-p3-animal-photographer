@@ -10,7 +10,7 @@ import { Animator, Dog, Player } from './actors.js';
 import { Ball, makeCollider, mouseRay, rayAABB, rayGround } from './physics.js';
 import { Minimap, RANGE, SIZE } from './minimap.js';
 import { Sound } from './sound.js';
-import { scorePhoto } from './photo.js';
+import { scorePhoto, benchmarkOcclusion, PHOTO } from './photo.js';
 import { Round, RoundView } from './round.js';
 import { Principle } from './principle.js';
 
@@ -466,6 +466,7 @@ function demoStep(t, dt) {
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
 if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf,
+  PHOTO, benchmark: (n) => benchmarkOcclusion(camera, animals, colliders, n),   // grid vs brute force occlusion
   run: (s) => { for (let i = 0; i < Math.round(s * 60); i++) step(1 / 60); } };   // run(s): simulate s seconds now   // ?debug: inspect from the console
 function step(dt) {
   simT += dt;
