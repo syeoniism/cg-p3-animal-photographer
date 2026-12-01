@@ -143,6 +143,7 @@ three.js의 `Vector3.project`, `Frustum`, `Raycaster`, `Ray.intersectBox` 같은
 | `web/judge.js` | 100점 만점 환산: photo.js 계수 + 눈맞춤을 ✓·△·✗ 체크리스트로 나눠 더함 |
 | `web/missions.js` | 사진 의뢰 12개(동물 9 + 아무 동물 3), 완료 판정, 의뢰판·요령 글자·도감 그리기 |
 | `web/compass.js` | 화면 위 나침반 막대(바라보는 방향, 의뢰 동물 아이콘과 거리) |
+| `web/synth.js` | 코드로 만든 소리: 배경음악 반복곡(Web Audio 예약 재생), 동물 8종 울음소리(샘플 합성). 동물에게 5 m 안으로 다가가면, 손을 흔들어 반응할 때, 여우·사슴이 도망칠 때 그 동물 위치에서 울음(거리·방향 반영) |
 | `web/round.js` | 한 판의 흐름(로비 → 의뢰 → 앨범), 보너스, 폴라로이드 팝업, 코르크판 앨범 |
 | `web/principle.js` | 판정 과정 실시간 오버레이(`?debug`에서 P): R, 교차점, 가림 샘플, 계수를 대입한 공식 |
 | `web/minimap.js` | 미니맵에 동물 위치(종 색깔 원) |
@@ -150,7 +151,7 @@ three.js의 `Vector3.project`, `Frustum`, `Raycaster`, `Ray.intersectBox` 같은
 | `web/actors.js` | 팩의 `Dog` 상태 기계를 동물 성격(속도, 멈춤, 다가옴, 도망, 손 흔들기 반응 `REACT`)에 따라 재사용, 플레이어 점프(중력) |
 | `web/index.html` | 로비(게임 방법, ? 원리 설명 화면), 수첩 모양 의뢰판, 폴라로이드·앨범, 크림 종이 톤 화면 디자인 |
 | `scene.json` | 동물 마을 배치, 희귀도, 9종 성격(손 흔들기 반응 `react` 포함), 15마리 집 위치, 해 질 녘 해 |
-| `assets/sounds/sounds.json` | 셔터음, 징글 추가 |
+| `assets/sounds/sounds.json` | 셔터음, 징글 추가 (배경음악·동물 울음은 파일 없이 `web/synth.js`) |
 | `assets/fonts/` | 제목 글꼴 Y페어링체, 본문·손글씨 글꼴 그리운 심심체 |
 
 에셋 출처와 라이선스는 `ASSETS.md`에 있습니다 (모델·효과음은 CC0, 일부 코드로 만든 소리는 MIT, 글꼴은 각 배포처의 무료 폰트).

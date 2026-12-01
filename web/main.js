@@ -17,6 +17,7 @@ import { Round, RoundView } from './round.js';
 import { Missions, MissionView, targetSpecies, COMP_OK, SPECIES_ICON } from './missions.js';
 import { CompassBar } from './compass.js';
 import { Principle } from './principle.js';
+import { Music, makeAnimalCalls } from './synth.js';
 
 const MODELS = '../assets/models/';
 const params = new URLSearchParams(location.search);   // test options: cam, demo, t
@@ -180,6 +181,12 @@ player.onThrow.push((pl) => dog.ballThrown(ball, pl.pos));
 // sound effects are observers too: they react to the same events
 const sound = new Sound(scene);
 sound.load().catch((e) => console.warn('sound off:', e));   // load in the background; the game starts silent
+// music and animal calls are made in code (synth.js): the calls become placed sound roles "call_<species>"
+const music = new Music(sound.listener.context);
+const CALL = { NEAR: 5, LEAVE: 7, AGAIN: [9, 16], GAP: 1.2, GAIN: 0.6 };   // m, m, s, s, gain
+for (const [sp, takes] of Object.entries(makeAnimalCalls(sound.listener.context))) sound.addRole('call_' + sp, takes, { gain: CALL.GAIN });
+sound.onJingle.push(() => music.duck());
+sound.onMute.push((muted) => music.setLevel(muted ? 0 : 1));
 // hard ground (roads, pavements, plazas) for footstep sounds: footprints of road and tile pieces
 const hardGround = props.filter((p) => p.obj.name.includes('road') || p.obj.name.includes('tile')).map((p) => p.box);
 const surface = (q) => (hardGround.some((b) => q.x >= b.min.x && q.x <= b.max.x && q.z >= b.min.z && q.z <= b.max.z) ? 'hard' : 'grass');
@@ -189,7 +196,32 @@ player.onThrow.push((pl) => sound.play('throw', up(pl.pos, 1.2)));
 player.onLand.push((pl) => sound.play('step_' + surface(pl.pos), pl.pos.clone()));   // landing from a jump
 ball.onHit.push((b, kind, v) => sound.play(kind === 'ground' ? 'bounce' : 'wall', b.pos.clone(), Math.min(1, v / 5)));
 dog.onBark.push((dg) => sound.play('bark', up(dg.pos, 0.5)));
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.resume());
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { sound.resume(); music.start(); });
+
+// Animal calls: an animal calls when the player comes within CALL.NEAR m, then now and then while the
+// player stays close (until farther than CALL.LEAVE m); fox and deer call as they run away, and every
+// animal calls when it answers a wave. One species calls at most once per CALL.GAP s (a flock of chicks
+// is one peep, not four). The dog has no call here: it barks by itself (actors.js).
+const lastCall = {};               // species -> sim time of its last call
+const callAgain = () => CALL.AGAIN[0] + (CALL.AGAIN[1] - CALL.AGAIN[0]) * Math.random();
+function animalCall(a) {
+  if (!sound.roles['call_' + a.species] || simT - (lastCall[a.species] ?? -1e9) < CALL.GAP) return;
+  lastCall[a.species] = simT;
+  sound.play('call_' + a.species, a.obj.position.clone().setY(a.obj.position.y + 0.4));
+}
+function updateAnimalCalls(dt) {
+  if (!round.playing) return;
+  for (const a of animals) {
+    const fled = a.brain.state === 'FLEE' && a.lastState !== 'FLEE';
+    a.lastState = a.brain.state;
+    if (!a.obj.visible) { a.near = false; continue; }
+    const d = Math.hypot(a.obj.position.x - player.pos.x, a.obj.position.z - player.pos.z);
+    if (fled) animalCall(a);
+    if (!a.near && d < CALL.NEAR) { a.near = true; a.callIn = callAgain(); animalCall(a); }
+    else if (a.near && d > CALL.LEAVE) a.near = false;
+    else if (a.near && (a.callIn -= dt) <= 0) { a.callIn = callAgain(); animalCall(a); }
+  }
+}
 
 // collider outlines for the B key
 const colliderView = new THREE.Group();
@@ -550,7 +582,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' && !e.repeat && params.has('debug')) principle.toggle();
   if (e.code === 'KeyF' && !e.repeat) player.throw(ball, camForward());
   // E: wave. Animals close by with a "react" trait answer with a short cute move (actors.js REACT)
-  if (e.code === 'KeyE' && !e.repeat) { player.wave(); for (const a of animals) if (a.obj.visible) a.brain.wavedAt(player.pos); }
+  if (e.code === 'KeyE' && !e.repeat) { player.wave(); for (const a of animals) if (a.obj.visible && a.brain.wavedAt(player.pos)) animalCall(a); }
   if (e.code === 'KeyM' && !e.repeat) sound.toggleMute();
   if (e.code === 'KeyN' && !e.repeat && round.playing && !round.timed && missions.skip()) { missionView.render(); sound.play('select'); }
   if (e.code === 'KeyQ' && !e.repeat && round.playing && !freePlay) round.end();   // quit: go to the result
@@ -679,7 +711,7 @@ function demoStep(t, dt) {
 // ------------------------------------------------------------ loop
 let simT = 0;
 if (params.get('soundlog')) sound.log = [];
-if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf, missions, takePhoto,
+if (params.has('debug')) window.game = { animals, colliders, photos, camera, player, round, principle, setViewfinder, cam, vf, missions, takePhoto, sound, music,
   render: () => { updateCamera(0); renderer.render(scene, camera); },
   PHOTO, JUDGE, judge: () => judgePhoto(camera, animals, colliders), benchmark: (n) => benchmarkOcclusion(camera, animals, colliders, n),   // grid vs brute force occlusion
   run: (s) => { for (let i = 0; i < Math.round(s * 60); i++) step(1 / 60); } };   // run(s): simulate s seconds now   // ?debug: inspect from the console
@@ -702,6 +734,7 @@ function step(dt) {
   if (round.playing && !round.timed) missionView.update(dt, player, animals, away);
   updatePanda(dt);
   for (const a of animals) if (a.obj.visible) a.brain.update(dt, player.pos);
+  updateAnimalCalls(dt);
   ball.update(dt, colliders);
   marker.visible = walkTarget !== null;
   if (walkTarget) marker.position.copy(walkTarget).setY(0.02);

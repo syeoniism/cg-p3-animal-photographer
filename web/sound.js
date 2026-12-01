@@ -36,6 +36,14 @@ export class Sound {
     this.muted = false;
     this.time = 0;           // simulation time, set by main.js
     this.log = null;         // an array here records every play() call (used by tests)
+    this.onJingle = [];      // observers: f(role), a jingle starts (the music ducks under it)
+    this.onMute = [];        // observers: f(muted)
+  }
+
+  // a role made in code (synth.js animal calls): buffers instead of files, def like sounds.json
+  addRole(role, buffers, def = {}) {
+    this.roles[role] = def;
+    this.buffers[role] = buffers;
   }
 
   async load() {
@@ -64,6 +72,7 @@ export class Sound {
     const r = this.roles[role], takes = this.buffers[role];
     if (this.log) this.log.push([this.time, role]);   // test mode: remember what would play
     if (this.muted || !r || !takes || this.listener.context.state !== 'running') return;
+    if (role.startsWith('jingle')) for (const f of this.onJingle) f(role);
     if (r.layers) {                   // layered UI sound: every layer, each at its own delay
       r.layers.forEach((l, i) => {
         const a = new THREE.Audio(this.listener);
@@ -98,5 +107,6 @@ export class Sound {
   toggleMute() {
     this.muted = !this.muted;
     if (this.muted) for (const v of this.voices) if (v.isPlaying) v.stop();
+    for (const f of this.onMute) f(this.muted);
   }
 }
